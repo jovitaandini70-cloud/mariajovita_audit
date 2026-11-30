@@ -1,0 +1,207 @@
+================================================================================
+LAPORAN INVESTIGASI AUDIT SIKLUS PENJUALAN DAN PERANCANGAN DIORAMA 3D ISOMETRIK
+PT UTAMA DISTRIBUSI NUSANTARA - TAHUN BUKU 31 DESEMBER 2023
+KAP ARENS & PARTNERS | INDEKS KKP: KKP-SALES-2023
+================================================================================
+
+I. INFORMASI PENUGASAN DAN LANDASAN AUDIT
+--------------------------------------------------------------------------------
+1. Nama Klien          : PT Utama Distribusi Nusantara
+2. Periode Audit       : Tahun Buku Berakhir per 31 Desember 2023
+3. Bidang Pemeriksaan  : Siklus Penjualan dan Penagihan (Sales and Collection Cycle)
+4. Standar Audit       : Standar Audit (SA) / Standar Profesional Akuntan Publik (SPAP)
+                         dan Kerangka Kerja Auditing 2 (Arens et al., 18th Ed., Bab 14 & 16)
+5. Metodologi Audit    : Alur Pemeriksaan Mundur (Backward / Deconstructive Process)
+                         Laporan Keuangan -> Buku Besar -> Buku Pembantu -> Jurnal -> Dokumen Sumber
+
+
+II. ANALISIS LAPORAN KEUANGAN (UNAUDITED) DAN DISKREPANSI AWAL
+--------------------------------------------------------------------------------
+A. Laporan Laba Rugi (Per 31 Desember 2023)
+   - Penjualan Bruto Usaha                 : Rp 15.450.000.000
+   - Retur dan Potongan Penjualan          : (Rp   450.000.000)
+   - Penjualan Bersih                      : Rp 15.000.000.000
+   - Beban Pokok Penjualan (HPP)           : (Rp 10.500.000.000)
+   - Laba Bruto Usaha                      : Rp  4.500.000.000
+   - Beban Operasional & Administrasi      : (Rp  2.100.000.000)
+   - Beban Kerugian Piutang Tak Tertagih   : (Rp    180.000.000)
+   - Laba Sebelum Pajak (EBIT)             : Rp  2.220.000.000
+
+B. Laporan Posisi Keuangan / Neraca (Per 31 Desember 2023)
+   Aset Lancar:
+   - Kas dan Setara Kas                    : Rp  1.250.000.000
+   - Piutang Usaha Bruto                   : Rp  3.450.000.000
+   - Cadangan Kerugian Piutang (CKP)       : (Rp    172.500.000)
+   - Piutang Usaha Bersih                  : Rp  3.277.500.000
+   - Persediaan Barang Dagangan            : Rp  2.850.000.000
+   Total Aset Lancar                       : Rp  7.377.500.000
+   Aset Tetap (Bersih)                     : Rp  4.500.000.000
+   TOTAL ASET                              : Rp 11.877.500.000
+
+   Liabilitas & Ekuitas:
+   - Utang Usaha / Jangka Pendek           : Rp  2.100.000.000
+   - Utang Bank Jangka Panjang             : Rp  3.500.000.000
+   Total Liabilitas                        : Rp  5.600.000.000
+   - Modal Saham Ditempatkan               : Rp  4.000.000.000
+   - Saldo Laba (Retained Earnings)        : Rp  4.047.500.000
+   Total Ekuitas                           : Rp  8.047.500.000
+   TOTAL LIABILITAS & EKUITAS              : Rp 13.647.500.000
+
+   UJI REKONSILIASI NERACA (Assets - L&E)  : -Rp 1.770.000.000 (OUT OF BALANCE)
+   Evaluasi: Terdapat ketidakseimbangan neraca sebesar Rp 1,77 Miliar yang 
+   mengindikasikan kegagalan integritas pencatatan akuntansi klien.
+
+
+III. REKONSILIASI BUKU BESAR (GL) KE BUKU PEMBANTU PIUTANG (SUB-LEDGER)
+--------------------------------------------------------------------------------
+A. Saldo Buku Besar (General Ledger per 31 Desember 2023):
+   - Akun 1120 (Piutang Usaha)             : Rp 3.540.000.000
+   - Akun 4110 (Penjualan Usaha)           : Rp 15.450.000.000
+
+B. Rincian Buku Pembantu Piutang Usaha (A/R Sub-Ledger) & Aging Schedule:
+   +----------+----------------------+----------------+----------------+----------------+---------------+---------------+-----------------------+
+   | Kode     | Nama Pelanggan       | Total Saldo    | 0 - 30 Hari    | 31 - 60 Hari   | 61 - 90 Hari  | > 90 Hari     | Status Kredit         |
+   +----------+----------------------+----------------+----------------+----------------+---------------+---------------+-----------------------+
+   | CUST-001 | Toko Maju Jaya       | Rp 450.000.000 | Rp 350.000.000 | Rp 100.000.000 | Rp          0 | Rp          0 | Approved (Limit 500M) |
+   | CUST-002 | CV Sumber Makmur     | Rp 570.000.000 | Rp 420.000.000 | Rp 150.000.000 | Rp          0 | Rp          0 | Approved (Limit 600M) |
+   | CUST-003 | Toko Bintang Rejeki  | Rp 300.000.000 | Rp 180.000.000 | Rp           0 | Rp 120.000.000| Rp          0 | Approved (Limit 300M) |
+   | CUST-004 | PT Retail Nusantara  | Rp 650.000.000 | Rp 450.000.000 | Rp 200.000.000 | Rp          0 | Rp          0 | OVER LIMIT / ANOMALI A|
+   | CUST-005 | Toko Abadi Sentosa   | Rp 340.000.000 | Rp 210.000.000 | Rp  80.000.000 | Rp          0 | Rp 50.000.000 | Approved (Limit 350M) |
+   | CUST-006 | Toko Usaha Bersama   | Rp 230.000.000 | Rp           0 | Rp 140.000.000 | Rp  90.000.000| Rp          0 | Approved (Limit 250M) |
+   | CUST-007 | Pelanggan Lain-lain  | Rp 960.000.000 | Rp 610.000.000 | Rp 250.000.000 | Rp 100.000.000| Rp          0 | Variatif              |
+   +----------+----------------------+----------------+----------------+----------------+---------------+---------------+-----------------------+
+   | TOTAL PIUTANG SUB-LEDGER        : Rp 3.500.000.000                                                                                         |
+   | SALDO BUKU BESAR AKUN 1120      : Rp 3.540.000.000                                                                                         |
+   | SELISIH REKONSILIASI            : -Rp  40.000.000 (Buku Besar lebih besar Rp 40.000.000)                                                  |
+   +---------------------------------+---------------------------------------------------------------------------------------------------------+
+
+
+IV. TEMUAN KRITIS ANOMALI AUDIT (SEEDED ANOMALIES)
+--------------------------------------------------------------------------------
+1. ANOMALI A: PENJUALAN TANPA SURAT JALAN / SHAM SALES (PT RETAIL NUSANTARA)
+   - Dokumen Sumber Terkait : Faktur Penjualan No. INV-12088 (28 Des 2023)
+                             Sales Order No. SO-2023-12-088 (26 Des 2023)
+   - Nilai Transaksi        : Rp 450.000.000 (1.000 unit Produk A @ Rp 450.000)
+   - Asersi Terdampak       : Keterjadian (Occurrence) & Otorisasi (Authorization)
+   - Bukti Temuan           :
+     a. Faktur INV-12088 diterbitkan dan dicatat pada Jurnal Penjualan tanggal 28 Des 2023,
+        namun pada kolom Surat Jalan tercatat "TANPA SURAT JALAN".
+     b. Di bagian gudang pengiriman, nomor urut Surat Jalan per 28 Des 2023 berstatus "TIDAK TERBIT".
+        Tidak pernah ada pengeluaran fisik barang dagangan dari gudang.
+     c. Sales Order SO-2023-12-088 menunjukkan saldo piutang existing PT Retail Nusantara
+        sebesar Rp 200.000.000 dengan batas kredit (credit limit) Rp 300.000.000.
+        Penambahan pesanan Rp 450.000.000 menyebabkan total eksposur menjadi Rp 650.000.000
+        (melampaui batas kredit). Otorisasi manajer kredit ditolak, tetapi dipaksakan oleh staf penjualan.
+   - Kesimpulan Audit       : Penjualan fiktif (sham sales) untuk mempercantik pendapatan akhir tahun.
+   - Rekomendasi Jurnal Penyesuaian Audit (AJE 01):
+     (Dr.) Penjualan Usaha (Akun 4110)                   Rp 450.000.000
+           (Cr.) Piutang Usaha - PT Retail Nusantara     Rp 450.000.000
+           (Membalik pencatatan penjualan fiktif dan piutang tanpa pengiriman)
+
+2. ANOMALI B: SALAH SAJI PISAH BATAS / CUTOFF ERROR (TOKO ABADI SENTOSA)
+   - Dokumen Sumber Terkait : Surat Jalan No. BOL-2023-12-092 (29 Des 2023)
+   - Nilai Transaksi        : Rp 160.000.000 (400 karton Produk C)
+   - Asersi Terdampak       : Pisah Batas (Timing / Cutoff) & Kelengkapan (Completeness)
+   - Bukti Temuan           :
+     a. Barang telah dimuat dan dikirim keluar dari gudang pada tanggal 29 Desember 2023
+        sesuai Surat Jalan prenumbered BOL-2023-12-092.
+     b. Faktur penjualan sengaja ditahan dan baru dicatat di Jurnal Penjualan tanggal 3-5 Januari 2024.
+   - Kesimpulan Audit       : Salah saji pisah batas yang menyebabkan penjualan dan piutang
+                              tahun 2023 bersaji rendah (understatement) sebesar Rp 160.000.000.
+   - Rekomendasi Jurnal Penyesuaian Audit (AJE 02):
+     (Dr.) Piutang Usaha - Toko Abadi Sentosa            Rp 160.000.000
+           (Cr.) Penjualan Usaha (Akun 4110)             Rp 160.000.000
+           (Mengakui penjualan periode 2023 atas barang yang telah dikirim 29 Des 2023)
+
+3. ANOMALI C: KETIDAKSESUAIAN HARGA FAKTUR / ACCURACY (CV SUMBER MAKMUR)
+   - Dokumen Sumber Terkait : Faktur Penjualan No. INV-12022 (12 Des 2023)
+                             Surat Jalan No. BOL-12022
+   - Nilai Transaksi        : Rp 180.000.000
+   - Asersi Terdampak       : Akurasi (Accuracy)
+   - Bukti Temuan           :
+     a. Prosedur 3-Way Match (mencocokkan Sales Order, Surat Jalan, dan Faktur)
+        menemukan bahwa harga satuan yang ditagihkan pada INV-12022 berbeda dengan
+        Approved Price List resmi perusahaan.
+     b. Tidak ditemukan dokumen otorisasi potongan harga/diskon resmi dari Manajer Pemasaran.
+   - Kesimpulan Audit       : Pelanggaran pengendalian internal harga dan asersi akurasi transaksi.
+   - Rekomendasi Audit      : Melakukan hitung ulang (recalculation), konfirmasi tertulis persetujuan
+                              diskon manajemen, dan koreksi penagihan piutang jika tidak diotorisasi.
+
+4. ANOMALI D: KELEMAHAN PEMISAHAN TUGAS KASIR & RISIKO LAPPING (TOKO USAHA BERSAMA)
+   - Dokumen Sumber Terkait : Bukti Kas Masuk / Memo Penyesuaian CR-12099 (31 Des 2023)
+   - Nilai Transaksi        : Rp 75.000.000
+   - Asersi Terdampak       : Pemisahan Tugas (Segregation of Duties) & Penilaian Pengendalian Internal
+   - Bukti Temuan           :
+     a. Staf penerima kas/kasir memiliki hak akses wewenang (*user authority*) untuk menginput
+        ayat jurnal penyesuaian (*credit adjustment memo*) langsung ke Buku Pembantu Piutang.
+     b. Transaksi CR-12099 mengkredit rekening Toko Usaha Bersama sebesar Rp 75.000.000
+        tanpa bukti verifikasi independen dari bagian penagihan atau otorisasi kreditur.
+   - Kesimpulan Audit       : Celah risiko kecurangan Lapping (penundaan dan manipulasi setoran kas)
+                              serta penghapusan piutang secara tidak sah (fraud risk sesuai SA 240).
+   - Rekomendasi Audit      :
+     a. Segera mencabut hak akses kasir terhadap Buku Pembantu Piutang pada sistem ERP.
+     b. Melakukan uji Pembuktian Kas menyeluruh (*Proof of Cash test*).
+
+
+V. ARAH PENGUJIAN AUDIT (DIRECTION OF TESTING) & IMPLIKASI KE BAB 16
+--------------------------------------------------------------------------------
+1. Metodologi Arah Pengujian Transaksi (Arens Gambar 14-4):
+   a. VOUCHING (Pengujian Mundur):
+      Jurnal Penjualan ---> Faktur Penjualan ---> Surat Jalan (BOL) ---> Order Penjualan (SO)
+      Tujuan: Menguji Asersi KETERJADIAN (Occurrence) guna mendeteksi penjualan fiktif (overstatement).
+      Penerapan Kasus: Berhasil mengungkap Faktur INV-12088 yang tidak memiliki fisik Surat Jalan.
+
+   b. TRACING (Pengujian Maju):
+      Surat Jalan (BOL) ---> Faktur Penjualan ---> Jurnal Penjualan ---> Buku Besar
+      Tujuan: Menguji Asersi KELENGKAPAN (Completeness) guna mendeteksi pengiriman tanpa faktur (understatement).
+      Penerapan Kasus: Berhasil melacak Surat Jalan BOL-12092 yang pengirimannya tidak dicatat pada tahun 2023.
+
+2. Implikasi Terhadap Pengujian Rinci Saldo Piutang Usaha (Bab 16 Arens):
+   - Tingkat pengecualian (exception rate) yang sangat tinggi pada pengujian transaksi Bab 14
+     mewajibkan auditor untuk menaikkan Tingkat Risiko Pengendalian yang Dinilai (Assessed Control Risk).
+   - Tindakan Lanjutan:
+     a. Memperluas ukuran sampel Konfirmasi Positif Piutang Usaha.
+     b. Menolak konfirmasi interim dan menggeser tanggal konfirmasi tepat pada tanggal neraca (31 Des 2023).
+     c. Melakukan uji pisah batas akhir tahun (year-end sales cutoff test) secara diperluas (10 hari sebelum & sesudah).
+
+
+VI. PERANCANGAN DIORAMA 3D ISOMETRIK (SKILL.MD & STROKED TOON PRESET)
+--------------------------------------------------------------------------------
+Diorama 3D dibangun mengikuti spesifikasi ketat SKILL.md dengan Educational Mechanism Profile:
+
+1. Parameter Visual & Kamera Hero Isometrik:
+   - Preset Visual        : Stroked Toon / Illustrated Miniature (MeshToonMaterial, 4-step ramp,
+                            selektif charcoal outline, ambient-occlusion contacts, tanpa dither pixel).
+   - Sudut Kamera Hero    : Azimuth 45°, Elevasi 33°, FOV 20.5°, target pada slab pusat.
+   - Kontrol Interaksi    : OrbitControls bebas dengan tombol Hero Reset deterministik (tanpa auto-spin).
+   - Dimensi Slab Panggung: 21 x 14 x 0.42 meter dengan tepi bevel tipis rapi.
+
+2. Pemetaan 5 Stasiun Kerja Spasial (Alur Kerja Mundur / Backward Process):
+   - Stasiun 1: Meja Pelaporan Keuangan & GL (Neraca, Laba Rugi, GL 1120 & 4110, Indikator Selisih Rp 40jt).
+   - Stasiun 2: Meja Buku Pembantu Piutang (Rak arsip 7 kartu piutang, kartu CUST-004 stempel OVER LIMIT).
+   - Stasiun 3: Meja Kasir & Billing (Terminal ERP, log jurnal, dokumen CR-12099 MEMO-ADJ bergaris kabel merah).
+   - Stasiun 4: Meja Vouching & Matching (Bundel dokumen fisik INV-12088 Rp 450jt, SO-12088, Berita Acara KAP).
+   - Stasiun 5: Gudang & Pintu Muat (Truk distribusi, rak palet barang dagangan, papan klip BOL-12001, 12045, 12092).
+
+3. Motion Graphics Primitives & Efek Visual:
+   - Panah Vouching : Panah 3D bercahaya bergerak mundur dari meja Jurnal -> Faktur -> Pintu Gudang (pecah merah di tgl 28 Des).
+   - Panah Tracing  : Panah bercahaya bergerak maju dari Surat Jalan BOL-12092 -> Meja Billing (tertahan stempel tunda Jan 2024).
+   - Indikator Anomali: Efek glow merah selektif pada Faktur INV-12088 dan kabel interaksi terlarang kasir-subledger.
+   - Contact Shadows: Pelat bayangan kontak radial setinggi 0,018 meter di bawah setiap berkas dan perabot meja.
+
+4. Antarmuka Edukasi Kanonikal V8 (Right Column 360px):
+   - Tab "How It Works" : Memandu 5 langkah investigasi kausal secara berurutan.
+   - Tab "Explore"      : Inspeksi interaktif dengan penyorotan holografik (EdgesGeometry 0xffc35c)
+                          dan peredupan elemen latar belakang (dimmed context) yang dapat dipulihkan utuh.
+
+5. Mekanisme Game Interaktif & Fisika (Integrasi AI Studio):
+   - Kendali Karakter Auditor : Keyboard WASD/Arrow Keys dan Virtual Joystick layar sentuh.
+   - Collision Detection       : Axis-Aligned Bounding Box (AABB) mencegah figur menembus dinding, meja, dan rak palet.
+   - Proximity Trigger         : Prompt interaksi otomatis ("Tekan E atau Tap untuk Periksa") saat mendekati stasiun bukti.
+
+
+================================================================================
+Dibuat oleh : Tim Auditor KAP Arens & Partners & Tim Teknis Diorama 3D
+Tanggal     : 16 November 2026
+Status      : Final Audit Report & 3D Implementation Blueprint
+================================================================================
