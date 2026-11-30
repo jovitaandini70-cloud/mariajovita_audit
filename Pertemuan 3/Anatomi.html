@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomi Interaktif: Audit Siklus Penjualan PT Utama Distribusi</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-danger: #f43f5e;
+      --accent-warning: #fbbf24;
+      --accent-success: #34d399;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --tone-base: #1e293b;
+      --tone-mid: #334155;
+      --tone-high: #475569;
+      --tone-lit: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    .machine-container {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 1060px;
+      padding: 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .machine-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .machine-header .fig-tag {
+      background: #0f172a;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      letter-spacing: 0.05em;
+    }
+
+    .machine-header h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .viewport-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+    }
+
+    .svg-viewport {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    svg {
+      width: 100%;
+      height: 380px;
+      filter: drop-shadow(0 10px 15px rgba(0,0,0,0.4));
+    }
+
+    .readout-panel {
+      padding: 12px 16px;
+      background: #0c1222;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-card {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .control-card h3 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    button.btn-ctrl {
+      flex: 1;
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    button.btn-ctrl:hover {
+      background: #334155;
+      color: #fff;
+    }
+
+    button.btn-ctrl.active {
+      background: var(--accent);
+      color: #090d16;
+      border-color: var(--accent);
+    }
+
+    .anomaly-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .anomaly-btn {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 12px;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .anomaly-btn:hover { background: #334155; }
+    .anomaly-btn.active {
+      border-color: var(--accent-danger);
+      background: rgba(244, 63, 94, 0.15);
+      color: #fff;
+    }
+
+    .indicator-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .badge-fraud { background: rgba(244, 63, 94, 0.3); color: #f43f5e; }
+    .badge-cutoff { background: rgba(251, 191, 36, 0.3); color: #fbbf24; }
+    .badge-price { background: rgba(56, 189, 248, 0.3); color: #38bdf8; }
+    .badge-sod { background: rgba(168, 85, 247, 0.3); color: #c084fc; }
+
+    .audit-finding-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .finding-title {
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .finding-desc { color: var(--text-muted); margin-bottom: 8px; }
+    .finding-je {
+      background: #090d16;
+      border-left: 3px solid var(--accent-danger);
+      padding: 6px 10px;
+      font-family: monospace;
+      color: #e2e8f0;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .footer-hints {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="machine-container">
+    <div class="machine-header">
+      <div class="fig-tag">FIG 14.1 — TEST RIG RIGID-BASE</div>
+      <h2>ANATOMI AUDIT TRAIL SIKLUS PENJUALAN (PT UTAMA DISTRIBUSI)</h2>
+      <div style="font-size: 12px; color: var(--accent);">ARENS 18TH ED. MODEL</div>
+    </div>
+
+    <div class="viewport-grid">
+      <!-- SVG Rig Engine Viewport -->
+      <div class="svg-viewport">
+        <svg viewBox="0 0 600 380" id="rigSvg">
+          <defs>
+            <!-- Isometric Grid Gradients -->
+            <linearGradient id="metalTop" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#475569"/>
+              <stop offset="100%" stop-color="#334155"/>
+            </linearGradient>
+            <linearGradient id="metalSide" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#1e293b"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+            <linearGradient id="laserBeam" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.8"/>
+              <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.8"/>
+            </linearGradient>
+          </defs>
+
+          <!-- 1. BASE PLATE & RUBBER FEET (Painters Order: Layer 0) -->
+          <!-- Rubber feet -->
+          <ellipse cx="90" cy="310" rx="16" ry="7" fill="#020617"/>
+          <ellipse cx="510" cy="310" rx="16" ry="7" fill="#020617"/>
+          <ellipse cx="300" cy="360" rx="20" ry="8" fill="#020617"/>
+
+          <!-- Base Plate Extrusion (Isometric Block) -->
+          <!-- Bottom/Side Faces -->
+          <polygon points="60,280 300,345 300,358 60,293" fill="#0f172a"/>
+          <polygon points="300,345 540,280 540,293 300,358" fill="#090d16"/>
+          <!-- Top Machined Bed -->
+          <polygon points="60,280 300,215 540,280 300,345" fill="url(#metalTop)" stroke="#64748b" stroke-width="1.5"/>
+
+          <!-- 2. LINEAR GUIDE RAILS & BED TICKS -->
+          <!-- Twin Gantry Rails -->
+          <path d="M 120,265 L 480,265" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 120,295 L 480,295" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+          <!-- Calibrated Rule Ticks -->
+          <path d="M 140,278 L 140,283 M 190,278 L 190,283 M 240,278 L 240,283 M 290,278 L 290,283 M 340,278 L 340,283 M 390,278 L 390,283 M 440,278 L 440,283" stroke="#cbd5e1" stroke-width="2"/>
+
+          <!-- 3. STATIONARY VERIFICATION PODS (STATION 1 TO 4) -->
+          <!-- Station 1: Laporan Keuangan (Left) -->
+          <g transform="translate(100, 160)">
+            <polygon points="30,50 60,35 90,50 60,65" fill="#334155" stroke="#475569"/>
+            <polygon points="30,50 60,65 60,85 30,70" fill="#1e293b"/>
+            <polygon points="60,65 90,50 90,70 60,85" fill="#0f172a"/>
+            <text x="60" y="48" fill="#94a3b8" font-size="8" font-weight="700" text-anchor="middle">STN 01</text>
+            <text x="60" y="100" fill="#cbd5e1" font-size="9" font-weight="600" text-anchor="middle">Laporan Keuangan</text>
+          </g>
+
+          <!-- Station 2: Buku Besar GL (Mid-Left) -->
+          <g transform="translate(200, 130)">
+            <polygon points="30,50 60,35 90,50 60,65" fill="#334155" stroke="#475569"/>
+            <polygon points="30,50 60,65 60,85 30,70" fill="#1e293b"/>
+            <polygon points="60,65 90,50 90,70 60,85" fill="#0f172a"/>
+            <text x="60" y="48" fill="#94a3b8" font-size="8" font-weight="700" text-anchor="middle">STN 02</text>
+            <text x="60" y="100" fill="#cbd5e1" font-size="9" font-weight="600" text-anchor="middle">General Ledger</text>
+          </g>
+
+          <!-- Station 3: Jurnal & Faktur (Mid-Right) -->
+          <g transform="translate(300, 130)">
+            <polygon points="30,50 60,35 90,50 60,65" fill="#334155" stroke="#475569"/>
+            <polygon points="30,50 60,65 60,85 30,70" fill="#1e293b"/>
+            <polygon points="60,65 90,50 90,70 60,85" fill="#0f172a"/>
+            <text x="60" y="48" fill="#94a3b8" font-size="8" font-weight="700" text-anchor="middle">STN 03</text>
+            <text x="60" y="100" fill="#cbd5e1" font-size="9" font-weight="600" text-anchor="middle">Jurnal / Sales Inv</text>
+          </g>
+
+          <!-- Station 4: Dokumen Pengiriman BOL (Right) -->
+          <g transform="translate(400, 160)">
+            <polygon points="30,50 60,35 90,50 60,65" fill="#334155" stroke="#475569"/>
+            <polygon points="30,50 60,65 60,85 30,70" fill="#1e293b"/>
+            <polygon points="60,65 90,50 90,70 60,85" fill="#0f172a"/>
+            <text x="60" y="48" fill="#94a3b8" font-size="8" font-weight="700" text-anchor="middle">STN 04</text>
+            <text x="60" y="100" fill="#cbd5e1" font-size="9" font-weight="600" text-anchor="middle">Surat Jalan (BOL)</text>
+          </g>
+
+          <!-- 4. ACTIVE AUDIT GANTRY CARRIAGE (Moves along rails) -->
+          <g id="gantryCarriage" transform="translate(340, 225)" style="transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);">
+            <!-- Vertical Stepper Column -->
+            <rect x="-12" y="-90" width="24" height="85" fill="#1e293b" stroke="#475569" stroke-width="1.5" rx="3"/>
+            <!-- Sensor Optical Dial -->
+            <circle cx="0" cy="-60" r="18" fill="#090d16" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="0" cy="-60" r="14" fill="#0f172a"/>
+            <!-- Needle pointer -->
+            <line id="dialNeedle" x1="0" y1="-60" x2="0" y2="-72" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round" style="transform-origin: 0px -60px; transition: transform 0.4s ease;"/>
+            <!-- Optical Sensor Beam -->
+            <polygon points="-8,-10 8,-10 18,25 -18,25" fill="url(#laserBeam)"/>
+            <!-- Carriage Bushing Blocks on Rails -->
+            <rect x="-18" y="-5" width="36" height="18" fill="#475569" stroke="#64748b" rx="2"/>
+            <circle cx="-10" cy="4" r="3" fill="#0f172a"/>
+            <circle cx="10" cy="4" r="3" fill="#0f172a"/>
+          </g>
+
+          <!-- Vector Path Direction Arrow Indicator -->
+          <path id="vectorArrow" d="M 440,240 L 160,240" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6,4" marker-end="url(#arrowhead)"/>
+        </svg>
+
+        <div class="readout-panel">
+          <div><span style="color:var(--text-muted)">MODE:</span> <strong id="readoutMode" style="color:var(--accent);">VOUCHING (MUNDUR)</strong></div>
+          <div><span style="color:var(--text-muted)">TARGET ASERSI:</span> <strong id="readoutAssertion" style="color:#f43f5e;">OCCURRENCE (KETERJADIAN)</strong></div>
+          <div><span style="color:var(--text-muted)">STATUS DETEKSI:</span> <strong id="readoutRisk">OVERSTATEMENT / FRAUD</strong></div>
+        </div>
+      </div>
+
+      <!-- Controls & Forensic Findings Panel -->
+      <div class="controls-panel">
+        <div class="control-card">
+          <h3>Arah Pengujian Audit (Arens Gambar 14-4)</h3>
+          <div class="btn-group">
+            <button class="btn-ctrl active" id="btnVouch" onclick="setAuditDirection('vouching')">Vouching (Mundur)</button>
+            <button class="btn-ctrl" id="btnTrace" onclick="setAuditDirection('tracing')">Tracing (Maju)</button>
+          </div>
+        </div>
+
+        <div class="control-card">
+          <h3>Inspeksi Temuan Kasus (PT Utama Distribusi)</h3>
+          <div class="anomaly-list">
+            <div class="anomaly-btn active" onclick="loadAnomaly('A')">
+              <span><strong>Anomali A:</strong> INV-12088 (PT Retail)</span>
+              <span class="indicator-badge badge-fraud">OCCURRENCE</span>
+            </div>
+            <div class="anomaly-btn" onclick="loadAnomaly('B')">
+              <span><strong>Anomali B:</strong> BOL-12092 (Toko Abadi)</span>
+              <span class="indicator-badge badge-cutoff">CUTOFF / TIMING</span>
+            </div>
+            <div class="anomaly-btn" onclick="loadAnomaly('C')">
+              <span><strong>Anomali C:</strong> INV-12022 (CV Sumber)</span>
+              <span class="indicator-badge badge-price">ACCURACY</span>
+            </div>
+            <div class="anomaly-btn" onclick="loadAnomaly('D')">
+              <span><strong>Anomali D:</strong> CR-12099 (Kasir Segregation)</span>
+              <span class="indicator-badge badge-sod">SOD / LAPPING</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="audit-finding-box">
+          <div class="finding-title" id="findingTitle">
+            <span style="color:var(--accent-danger);">●</span> Investigasi Anomali A: Penjualan Fiktif
+          </div>
+          <div class="finding-desc" id="findingDesc">
+            Faktur No. INV-12088 sebesar Rp 450.000.000 dicatat tanpa fisik Surat Jalan (BOL). Manajer kredit menolak otorisasi karena batas kredit terlampaui, namun transaksi tetap dibukukan.
+          </div>
+          <div class="finding-je" id="findingJE">
+            [AJE 01]<br>
+            Dr. Penjualan Usaha (4110) &nbsp;Rp 450.000.000<br>
+            &nbsp;&nbsp;Cr. Piutang Usaha (1120) &nbsp;&nbsp;&nbsp;&nbsp;Rp 450.000.000
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-hints">
+      <span>Hint: Ganti arah Vouching / Tracing untuk memindahkan kereta gantry mekanis dan melihat respon asersi.</span>
+      <span>Gemini Notebook Workbench &bull; Sales Cycle Audit Trail Engine</span>
+    </div>
+  </div>
+
+  <script>
+    const anomalyData = {
+      'A': {
+        title: "Investigasi Anomali A: Penjualan Fiktif (Sham Sales)",
+        desc: "Faktur INV-12088 senilai Rp 450.000.000 dicatat di Jurnal Penjualan tanpa bukti fisik Surat Jalan (BOL). Terbukti melanggar asersi Occurrence (Keterjadian) untuk menggelembungkan laba akhir tahun.",
+        je: "[AJE 01: Eliminasi Penjualan Fiktif]<br>Dr. Penjualan Usaha (4110) &nbsp;&nbsp;Rp 450.000.000<br>&nbsp;&nbsp;Cr. Piutang Usaha (1120) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Rp 450.000.000",
+        pos: 340,
+        needleAngle: 45,
+        targetStn: "STN 03 (Jurnal ke BOL Nihil)"
+      },
+      'B': {
+        title: "Investigasi Anomali B: Salah Saji Pisah Batas (Cutoff Error)",
+        desc: "Barang telah dikirim pada 29 Des 2023 (BOL-2023-12-092) senilai Rp 160.000.000, namun bagian penagihan baru mencatatnya pada Jan 2024. Melanggar asersi Kelengkapan (Completeness) & Timing.",
+        je: "[AJE 02: Pengakuan Penjualan Pisah Batas 2023]<br>Dr. Piutang Usaha (1120) &nbsp;&nbsp;&nbsp;Rp 160.000.000<br>&nbsp;&nbsp;Cr. Penjualan Usaha (4110) &nbsp;&nbsp;Rp 160.000.000",
+        pos: 440,
+        needleAngle: -35,
+        targetStn: "STN 04 (BOL Tertunda ke Jurnal)"
+      },
+      'C': {
+        title: "Investigasi Anomali C: Pelanggaran Harga Resmi (Accuracy)",
+        desc: "Faktur Penjualan INV-12022 menunjukkan harga satuan menyimpang dari Approved Price List tanpa adanya otorisasi diskon resmi dari manajemen. Melanggar asersi Akurasi (Accuracy).",
+        je: "[Rekomendasi Prosedur STOT]<br>Lakukan Three-Way Matching (Faktur, BOL, SO) dan hitung ulang (recalculation) harga satuan terhadap master price list resmi.",
+        pos: 290,
+        needleAngle: 15,
+        targetStn: "STN 03 (Verifikasi Harga Master)"
+      },
+      'D': {
+        title: "Investigasi Anomali D: Kelemahan Pemisahan Tugas (Lapping Risk)",
+        desc: "Kasir (penerimaan kas) memiliki hak akses sistem untuk membuat memo penyesuaian piutang (CR-12099 Rp 75.000.000). Risiko kecurangan lapping dan penghapusan saldo tanpa otorisasi.",
+        je: "[Tindakan Pengendalian Internal]<br>Segregasi IT Matrix: Cabut hak akses kasir ke A/R Sub-Ledger; lakukan audit Proof of Cash Receipts atas seluruh setoran akhir tahun.",
+        pos: 180,
+        needleAngle: 60,
+        targetStn: "STN 02 (Sub-Ledger vs Kas)"
+      }
+    };
+
+    let currentDirection = 'vouching';
+    let currentAnomaly = 'A';
+
+    function setAuditDirection(direction) {
+      currentDirection = direction;
+      document.getElementById('btnVouch').classList.toggle('active', direction === 'vouching');
+      document.getElementById('btnTrace').classList.toggle('active', direction === 'tracing');
+
+      const readoutMode = document.getElementById('readoutMode');
+      const readoutAssertion = document.getElementById('readoutAssertion');
+      const readoutRisk = document.getElementById('readoutRisk');
+      const carriage = document.getElementById('gantryCarriage');
+      const needle = document.getElementById('dialNeedle');
+
+      if (direction === 'vouching') {
+        readoutMode.innerText = "VOUCHING (PENGUJIAN MUNDUR)";
+        readoutMode.style.color = "var(--accent)";
+        readoutAssertion.innerText = "OCCURRENCE (KETERJADIAN)";
+        readoutAssertion.style.color = "#f43f5e";
+        readoutRisk.innerText = "DETEKSI OVERSTATEMENT / FRAUD";
+        carriage.setAttribute("transform", `translate(${anomalyData[currentAnomaly].pos}, 225)`);
+        needle.style.transform = `rotate(${anomalyData[currentAnomaly].needleAngle}deg)`;
+      } else {
+        readoutMode.innerText = "TRACING (PENGUJIAN MAJU)";
+        readoutMode.style.color = "var(--accent-success)";
+        readoutAssertion.innerText = "COMPLETENESS (KELENGKAPAN)";
+        readoutAssertion.style.color = "#34d399";
+        readoutRisk.innerText = "DETEKSI UNDERSTATEMENT / UNBILLED";
+        carriage.setAttribute("transform", `translate(440, 225)`);
+        needle.style.transform = "rotate(-45deg)";
+      }
+    }
+
+    function loadAnomaly(key) {
+      currentAnomaly = key;
+      const buttons = document.querySelectorAll('.anomaly-btn');
+      buttons.forEach((btn, idx) => {
+        btn.classList.toggle('active', (key === 'A' && idx === 0) || (key === 'B' && idx === 1) || (key === 'C' && idx === 2) || (key === 'D' && idx === 3));
+      });
+
+      const data = anomalyData[key];
+      document.getElementById('findingTitle').innerHTML = `<span style="color:var(--accent-danger);">●</span> ${data.title}`;
+      document.getElementById('findingDesc').innerHTML = data.desc;
+      document.getElementById('findingJE').innerHTML = data.je;
+
+      const carriage = document.getElementById('gantryCarriage');
+      const needle = document.getElementById('dialNeedle');
+      carriage.setAttribute("transform", `translate(${data.pos}, 225)`);
+      needle.style.transform = `rotate(${data.needleAngle}deg)`;
+    }
+  </script>
+</body>
+</html>
