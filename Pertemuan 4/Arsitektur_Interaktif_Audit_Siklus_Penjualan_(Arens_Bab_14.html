@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="aurora">
+  <title>Arsitektur Audit Siklus Penjualan &amp; Penagihan — Arens Bab 14</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: deep oceanic slate steps */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Semantic & focus */
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Type scale (Dashboard / Data Explorer) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Effects & tints */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --amber-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --group-bg: color-mix(in srgb, var(--surface-container-low) 78%, transparent);
+      --node-bg: #131e22;
+      --node-bg-active: #1a2a30;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .page-title {
+      font-size: var(--display-size);
+      font-weight: 600;
+      line-height: 1.1;
+    }
+    .page-lede {
+      color: var(--on-surface-variant);
+      max-width: 72ch;
+      margin: 0;
+      font-size: var(--body-size);
+    }
+
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    /* Tonal mineral panels */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-compact {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    /* KPI Summary Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+    .metric-note {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Mode Filter Bar */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .mode-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background-color: transparent;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--on-primary-container);
+    }
+    .btn-mode[aria-pressed="true"] {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .btn-mode[data-mode="tracing"][aria-pressed="true"] {
+      background-color: var(--sage-tint);
+      color: var(--tertiary);
+      box-shadow: inset 0 0 0 1px var(--tertiary);
+    }
+    .btn-mode[data-mode="vouching"][aria-pressed="true"] {
+      background-color: var(--amber-tint);
+      color: var(--data-3);
+      box-shadow: inset 0 0 0 1px var(--data-3);
+    }
+    .btn-mode[data-mode="settlement"][aria-pressed="true"] {
+      background-color: var(--coral-tint);
+      color: var(--data-4);
+      box-shadow: inset 0 0 0 1px var(--data-4);
+    }
+
+    /* Main Asymmetric Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .left-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* Diagram Panel & Legend */
+    .diagram-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .diagram-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .mode-banner {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-md);
+      font-size: 0.9rem;
+      color: var(--on-surface);
+    }
+    .mode-banner[data-mode="tracing"] { border-left-color: var(--tertiary); }
+    .mode-banner[data-mode="vouching"] { border-left-color: var(--data-3); }
+    .mode-banner[data-mode="settlement"] { border-left-color: var(--data-4); }
+
+    .legend-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      margin-bottom: var(--space-md);
+    }
+    .legend-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm) var(--space-md);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .swatch-cyan { background-color: var(--data-1); }
+    .swatch-amber { background-color: var(--data-3); }
+    .swatch-sage { background-color: var(--data-2); }
+    .swatch-coral { background-color: var(--data-4); }
+    .swatch-line {
+      width: 22px;
+      height: 0;
+      display: inline-block;
+      border-top-width: 2px;
+    }
+    .line-forward { border-top-style: solid; border-top-color: var(--data-1); }
+    .line-tracing { border-top-style: dashed; border-top-color: var(--data-2); }
+    .line-vouching { border-top-style: dashed; border-top-color: var(--data-3); }
+    .line-control { border-top-style: dotted; border-top-color: var(--data-4); }
+
+    /* SVG Diagram Canvas */
+    .diagram-well {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm);
+      overflow-x: auto;
+    }
+    .arch-svg {
+      display: block;
+      width: 100%;
+      min-width: 680px;
+      height: auto;
+    }
+    .svg-group-box {
+      fill: var(--group-bg);
+      stroke: var(--outline-variant);
+      stroke-width: 1.25;
+    }
+    .svg-group-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      fill: var(--on-surface-variant);
+    }
+
+    /* Wire Styles */
+    .arch-wire {
+      fill: none;
+      stroke-width: 2.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: opacity var(--dur-short) var(--ease-out),
+                  stroke-width var(--dur-short) var(--ease-out);
+    }
+    .wire-forward { stroke: var(--data-1); }
+    .wire-tracing { stroke: var(--data-2); stroke-dasharray: 7 5; }
+    .wire-vouching { stroke: var(--data-3); stroke-dasharray: 5 4; }
+    .wire-control { stroke: var(--data-4); stroke-dasharray: 2 5; }
+    .arch-wire.is-dimmed { opacity: 0.14; }
+    .arch-wire.is-highlighted { stroke-width: 3.5; opacity: 1; }
+
+    .wire-label-bg {
+      fill: var(--background);
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .wire-label-text {
+      font-family: var(--font-label);
+      font-size: 10px;
+      font-weight: 500;
+      fill: var(--on-surface-variant);
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .wire-label-group.is-dimmed { opacity: 0.16; }
+
+    /* Animated Packet */
+    .packet-dot {
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .packet-forward { fill: var(--data-1); }
+    .packet-tracing { fill: var(--data-2); }
+    .packet-vouching { fill: var(--data-3); }
+    .packet-control { fill: var(--data-4); }
+
+    /* Interactive SVG Nodes */
+    .arch-node {
+      cursor: pointer;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .arch-node.is-dimmed { opacity: 0.25; }
+    .node-rect {
+      fill: var(--node-bg);
+      stroke: var(--outline);
+      stroke-width: 1.4;
+      transition: fill var(--dur-micro) var(--ease-out),
+                  stroke var(--dur-micro) var(--ease-out),
+                  stroke-width var(--dur-micro) var(--ease-out);
+    }
+    .arch-node:hover .node-rect { fill: var(--node-bg-active); }
+    .arch-node[data-kind="cyan"] .node-accent { fill: var(--data-1); }
+    .arch-node[data-kind="amber"] .node-accent { fill: var(--data-3); }
+    .arch-node[data-kind="sage"] .node-accent { fill: var(--data-2); }
+    .arch-node[data-kind="coral"] .node-accent { fill: var(--data-4); }
+
+    .arch-node.is-selected[data-kind="cyan"] .node-rect { stroke: var(--data-1); stroke-width: 2.5; fill: var(--node-bg-active); }
+    .arch-node.is-selected[data-kind="amber"] .node-rect { stroke: var(--data-3); stroke-width: 2.5; fill: var(--node-bg-active); }
+    .arch-node.is-selected[data-kind="sage"] .node-rect { stroke: var(--data-2); stroke-width: 2.5; fill: var(--node-bg-active); }
+    .arch-node.is-selected[data-kind="coral"] .node-rect { stroke: var(--data-4); stroke-width: 2.5; fill: var(--node-bg-active); }
+
+    .arch-node:focus-visible .node-rect {
+      stroke: var(--focus);
+      stroke-width: 3;
+    }
+    .node-code {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .arch-node[data-kind="cyan"] .node-code { fill: var(--data-1); }
+    .arch-node[data-kind="amber"] .node-code { fill: var(--data-3); }
+    .arch-node[data-kind="sage"] .node-code { fill: var(--data-2); }
+    .arch-node[data-kind="coral"] .node-code { fill: var(--data-4); }
+
+    .node-title {
+      font-family: var(--font-headline);
+      font-size: 13.5px;
+      font-weight: 600;
+      fill: var(--on-surface);
+    }
+    .node-sub {
+      font-family: var(--font-body);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+    .node-pill-bg {
+      fill: var(--surface-container-high);
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+    }
+    .node-pill-text {
+      font-family: var(--font-label);
+      font-size: 9.5px;
+      font-weight: 600;
+      fill: var(--on-surface);
+    }
+
+    /* Phase III Convergence Bar inside SVG */
+    .phase3-band {
+      fill: var(--surface-container-low);
+      stroke: var(--outline-variant);
+      stroke-width: 1.25;
+    }
+    .phase3-title {
+      font-family: var(--font-label);
+      font-size: 10.5px;
+      font-weight: 600;
+      fill: var(--primary);
+      letter-spacing: 0.05em;
+    }
+    .phase3-desc {
+      font-family: var(--font-body);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+
+    /* Live Event Trace Log */
+    .trace-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-select {
+      min-height: 44px;
+      width: 100%;
+      padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .trace-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .trace-well {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .trace-row {
+      display: grid;
+      grid-template-columns: 74px 86px minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .trace-row:hover {
+      background-color: var(--surface-container-high);
+    }
+    .trace-row.is-active-step {
+      box-shadow: inset 0 0 0 1px var(--primary);
+      background-color: var(--surface-container);
+    }
+    .trace-step {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+    .flow-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .chip-forward { background: var(--cyan-tint); color: var(--data-1); }
+    .chip-tracing { background: var(--sage-tint); color: var(--data-2); }
+    .chip-vouching { background: var(--amber-tint); color: var(--data-3); }
+    .chip-control { background: var(--coral-tint); color: var(--data-4); }
+
+    .trace-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .trace-route {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .trace-artifact {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .status-chip {
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .status-ok {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+    }
+    .status-flag {
+      background: var(--error-tint);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+    }
+
+    /* Right Column: Node Inspector */
+    .inspector-panel {
+      container-type: inline-size;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .inspector-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .inspector-nav {
+      display: flex;
+      gap: var(--space-sm);
+    }
+    .inspector-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+    .badge-cyan { background: var(--cyan-tint); color: var(--data-1); }
+    .badge-amber { background: var(--amber-tint); color: var(--data-3); }
+    .badge-sage { background: var(--sage-tint); color: var(--data-2); }
+    .badge-coral { background: var(--coral-tint); color: var(--data-4); }
+
+    .inspector-block {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .inspector-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      color: var(--on-surface);
+      font-size: 0.9rem;
+    }
+    .doc-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .doc-pill {
+      background-color: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 3px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+    .direction-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+    }
+    @container (max-width: 420px) {
+      .direction-grid { grid-template-columns: 1fr; }
+    }
+    .dir-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .dir-card-tracing { border-top: 2px solid var(--data-2); }
+    .dir-card-vouching { border-top: 2px solid var(--data-3); }
+
+    /* Objectives Reference Table */
+    .table-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .table-scroll {
+      overflow-x: auto;
+    }
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    .audit-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+      white-space: nowrap;
+    }
+    .audit-table td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    .audit-table tbody tr:hover {
+      background-color: var(--surface-container-low);
+    }
+    .obj-name {
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .obj-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+    }
+
+    /* Interactive Mini-Lab Drill */
+    .drill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .drill-card {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .drill-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .drill-opt {
+      justify-content: flex-start;
+      text-align: left;
+      font-weight: 500;
+    }
+    .drill-opt.is-correct {
+      background-color: var(--sage-tint);
+      color: var(--tertiary);
+      box-shadow: inset 0 0 0 1px var(--tertiary);
+    }
+    .drill-opt.is-wrong {
+      background-color: var(--error-tint);
+      color: var(--error);
+      box-shadow: inset 0 0 0 1px var(--error);
+    }
+    .drill-feedback {
+      font-size: 0.875rem;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      color: var(--on-surface-variant);
+    }
+    .drill-feedback.is-correct {
+      border-color: color-mix(in srgb, var(--tertiary) 45%, transparent);
+      color: var(--on-surface);
+    }
+    .drill-feedback.is-wrong {
+      border-color: color-mix(in srgb, var(--error) 45%, transparent);
+      color: var(--on-surface);
+    }
+
+    .footer-note {
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1040px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .trace-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .trace-row {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header class="page-header">
+      <h1 class="page-title">Arsitektur Audit Siklus Penjualan &amp; Penagihan</h1>
+      <p class="page-lede">
+        Peta interaktif aliran transaksi akuntansi maju, pengujian audit dua arah (<em>Tracing</em> maju untuk asersi Kelengkapan dan <em>Vouching</em> mundur untuk asersi Keterjadian), inspeksi pengendalian internal (TOC/STOT), serta simulasi <em>Live Event Trace Log</em> berdasarkan Arens Bab 14.
+      </p>
+    </header>
+
+    <!-- Top KPI Strip -->
+    <section class="kpi-grid" aria-label="Ringkasan struktur siklus penjualan dan penagihan">
+      <article class="panel-compact kpi-card">
+        <span class="data-label">Kelas Transaksi</span>
+        <span class="metric-value">5 Kelas</span>
+        <span class="metric-note">Penjualan, Penerimaan Kas, Retur, Penghapusan Piutang, Beban CKP</span>
+      </article>
+      <article class="panel-compact kpi-card">
+        <span class="data-label">Fungsi Bisnis Utama</span>
+        <span class="metric-value">8 Fungsi</span>
+        <span class="metric-note">F1 Pesanan Pelanggan s.d. F8 Penyisihan Piutang Tak Tertagih</span>
+      </article>
+      <article class="panel-compact kpi-card">
+        <span class="data-label">Tujuan Audit Transaksi</span>
+        <span class="metric-value">7 Asersi</span>
+        <span class="metric-note">Keterjadian, Kelengkapan, Akurasi, Posting, Klasifikasi, Waktu, Penyajian</span>
+      </article>
+      <article class="panel-compact kpi-card">
+        <span class="data-label">Arah Pengujian Dua Arah</span>
+        <span class="metric-value">Tracing &amp; Vouching</span>
+        <span class="metric-note">Dokumen Sumber ↔ Jurnal Penjualan &amp; Database Piutang</span>
+      </article>
+    </section>
+
+    <!-- Mode Filter Toolbar -->
+    <section class="panel-compact mode-bar" aria-label="Pemilih mode jalur audit">
+      <div class="mode-buttons" role="group" aria-label="Filter jalur diagram">
+        <button type="button" class="btn btn-mode" data-mode="all" aria-pressed="true" onclick="setDiagramMode('all')">
+          Semua Aliran
+        </button>
+        <button type="button" class="btn btn-mode" data-mode="forward" aria-pressed="false" onclick="setDiagramMode('forward')">
+          Siklus Transaksi Maju
+        </button>
+        <button type="button" class="btn btn-mode" data-mode="tracing" aria-pressed="false" onclick="setDiagramMode('tracing')">
+          Tracing Maju (Kelengkapan)
+        </button>
+        <button type="button" class="btn btn-mode" data-mode="vouching" aria-pressed="false" onclick="setDiagramMode('vouching')">
+          Vouching Mundur (Keterjadian)
+        </button>
+        <button type="button" class="btn btn-mode" data-mode="settlement" aria-pressed="false" onclick="setDiagramMode('settlement')">
+          Kas, Retur &amp; CKP (F5–F8)
+        </button>
+      </div>
+      <div class="data-label" id="active-node-indicator">Simpul Terpilih: F3 · Pengiriman Barang</div>
+    </section>
+
+    <!-- Main 2-Column Interactive Workspace -->
+    <main class="workspace-grid">
+      <!-- Left Stack: SVG Architecture Diagram + Live Event Trace Log -->
+      <div class="left-stack">
+        <section class="panel" aria-labelledby="diagram-heading">
+          <div class="diagram-header">
+            <div class="diagram-title-wrap">
+              <span class="data-label">Diagram Arsitektur Terintegrasi</span>
+              <h2 class="section-title" id="diagram-heading">Aliran Transaksi &amp; Pengujian Dua Arah</h2>
+            </div>
+            <span class="data-label">Klik simpul mana saja untuk inspeksi</span>
+          </div>
+
+          <div class="mode-banner" id="mode-banner" data-mode="all">
+            Menampilkan keseluruhan arsitektur: aliran transaksi bisnis maju (kiri ke kanan), jalur pengujian <em>Tracing</em> (Kelengkapan), <em>Vouching</em> (Keterjadian), serta penyelesaian kas dan penyesuaian piutang.
+          </div>
+
+          <!-- Inline Legend -->
+          <div class="legend-strip" aria-label="Legenda elemen dan aliran kabel">
+            <div class="legend-group">
+              <span class="legend-item"><span class="swatch-dot swatch-cyan"></span>Inisiasi &amp; Kirim</span>
+              <span class="legend-item"><span class="swatch-dot swatch-amber"></span>Penagihan</span>
+              <span class="legend-item"><span class="swatch-dot swatch-sage"></span>Pembukuan &amp; GL</span>
+              <span class="legend-item"><span class="swatch-dot swatch-coral"></span>Kas &amp; Penyesuaian</span>
+            </div>
+            <div class="legend-group">
+              <span class="legend-item"><span class="swatch-line line-forward"></span>Siklus Maju</span>
+              <span class="legend-item"><span class="swatch-line line-tracing"></span>Tracing (Kelengkapan)</span>
+              <span class="legend-item"><span class="swatch-line line-vouching"></span>Vouching (Keterjadian)</span>
+              <span class="legend-item"><span class="swatch-line line-control"></span>Kas / Kontrol</span>
+            </div>
+          </div>
+
+          <!-- SVG Schematic -->
+          <div class="diagram-well">
+            <svg id="audit-arch-svg" class="arch-svg" viewBox="0 0 920 570" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram arsitektur siklus penjualan dan penagihan serta pengujian audit dua arah">
+              <defs>
+                <marker id="arrow-forward" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--data-1)" />
+                </marker>
+                <marker id="arrow-tracing" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--data-2)" />
+                </marker>
+                <marker id="arrow-vouching" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--data-3)" />
+                </marker>
+                <marker id="arrow-control" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 9 5 L 0 9 z" fill="var(--data-4)" />
+                </marker>
+              </defs>
+
+              <!-- Containment Groups -->
+              <rect class="svg-group-box" x="16" y="16" width="272" height="318" rx="10" />
+              <text class="svg-group-label" x="28" y="36">FASE OPERASI · INISIASI &amp; PENGIRIMAN (F1–F3)</text>
+
+              <rect class="svg-group-box" x="312" y="16" width="592" height="318" rx="10" />
+              <text class="svg-group-label" x="326" y="36">FASE AKUNTANSI · PENAGIHAN &amp; BUKU BESAR (F4)</text>
+
+              <rect class="svg-group-box" x="16" y="352" width="888" height="148" rx="10" />
+              <text class="svg-group-label" x="28" y="372">FASE PENYELESAIAN · KAS, RETUR &amp; PENYESUAIAN PIUTANG (F5–F8)</text>
+
+              <!-- Phase III Convergence Band -->
+              <rect class="phase3-band" x="16" y="514" width="888" height="44" rx="8" />
+              <text class="phase3-title" x="30" y="533">FASE III · KOMBINASI BUKTI AUDIT (ARENS GBR. 14-7 &amp; BAB 16)</text>
+              <text class="phase3-desc" x="30" y="549">TOC + STOT + SAP + TDB (Konfirmasi Piutang &amp; Evaluasi CKP) → Opini Kewajaran Saldo Akhir Penjualan, Piutang Usaha, Kas &amp; Beban Piutang Tak Tertagih</text>
+
+              <!-- WIRES LAYER -->
+              <g id="wires-layer">
+                <!-- Forward Accounting Wires -->
+                <path id="w-f1-f2" data-flow="forward" class="arch-wire wire-forward" d="M 152 126 L 152 148" marker-end="url(#arrow-forward)" />
+                <path id="w-f2-f3" data-flow="forward" class="arch-wire wire-forward" d="M 152 222 L 152 244" marker-end="url(#arrow-forward)" />
+                <path id="w-f3-f4a" data-flow="forward" class="arch-wire wire-forward" d="M 272 276 L 300 276 L 300 90 L 332 90" marker-end="url(#arrow-forward)" />
+                <path id="w-f4a-f4b" data-flow="forward" class="arch-wire wire-forward" d="M 464 142 L 464 234" marker-end="url(#arrow-forward)" />
+                <path id="w-f4b-f4c" data-flow="forward" class="arch-wire wire-forward" d="M 594 272 L 616 272 L 616 190 L 632 190" marker-end="url(#arrow-forward)" />
+                <path id="w-f4c-f5" data-flow="forward" class="arch-wire wire-forward" d="M 760 242 L 760 342 L 160 342 L 160 388" marker-end="url(#arrow-forward)" />
+
+                <!-- Tracing Forward Wires (Completeness) -->
+                <path id="w-tr-1" data-flow="tracing" class="arch-wire wire-tracing" d="M 272 292 L 314 292 L 314 114 L 332 114" marker-end="url(#arrow-tracing)" />
+                <path id="w-tr-2" data-flow="tracing" class="arch-wire wire-tracing" d="M 498 142 L 498 234" marker-end="url(#arrow-tracing)" />
+                <path id="w-tr-3" data-flow="tracing" class="arch-wire wire-tracing" d="M 594 294 L 700 294 L 700 242" marker-end="url(#arrow-tracing)" />
+
+                <!-- Vouching Backward Wires (Occurrence) -->
+                <path id="w-vo-1" data-flow="vouching" class="arch-wire wire-vouching" d="M 430 234 L 430 142" marker-end="url(#arrow-vouching)" />
+                <path id="w-vo-2" data-flow="vouching" class="arch-wire wire-vouching" d="M 332 70 L 290 70 L 290 262 L 272 262" marker-end="url(#arrow-vouching)" />
+                <path id="w-vo-3" data-flow="vouching" class="arch-wire wire-vouching" d="M 32 284 L 22 284 L 22 86 L 32 86" marker-end="url(#arrow-vouching)" />
+
+                <!-- Control & Settlement Wires -->
+                <path id="w-ctrl-f5" data-flow="control" class="arch-wire wire-control" d="M 210 388 L 210 364 L 392 364 L 392 324" marker-end="url(#arrow-control)" />
+                <path id="w-ctrl-f6" data-flow="control" class="arch-wire wire-control" d="M 464 388 L 464 324" marker-end="url(#arrow-control)" />
+                <path id="w-ctrl-f78" data-flow="control" class="arch-wire wire-control" d="M 760 388 L 760 364 L 800 364 L 800 242" marker-end="url(#arrow-control)" />
+                <path id="w-ctrl-rec" data-flow="control" class="arch-wire wire-control" d="M 760 138 L 760 90 L 594 90" marker-end="url(#arrow-control)" />
+              </g>
+
+              <!-- Wire Labels -->
+              <g id="wire-labels-layer">
+                <g class="wire-label-group" data-flow="forward">
+                  <rect class="wire-label-bg" x="342" y="176" width="88" height="18" rx="4" />
+                  <text class="wire-label-text" x="386" y="189" text-anchor="middle">Faktur Penjualan</text>
+                </g>
+                <g class="wire-label-group" data-flow="tracing">
+                  <rect class="wire-label-bg" x="506" y="176" width="110" height="18" rx="4" />
+                  <text class="wire-label-text" x="561" y="189" text-anchor="middle">TRACING (Lengkap)</text>
+                </g>
+                <g class="wire-label-group" data-flow="vouching">
+                  <rect class="wire-label-bg" x="236" y="44" width="112" height="18" rx="4" />
+                  <text class="wire-label-text" x="292" y="57" text-anchor="middle">VOUCHING (Terjadi)</text>
+                </g>
+                <g class="wire-label-group" data-flow="control">
+                  <rect class="wire-label-bg" x="626" y="80" width="106" height="18" rx="4" />
+                  <text class="wire-label-text" x="679" y="93" text-anchor="middle">Rekonsiliasi &amp; C11</text>
+                </g>
+              </g>
+
+              <!-- Interactive Nodes -->
+              <g id="nodes-layer">
+                <!-- N1: F1 Pesanan Pelanggan -->
+                <g class="arch-node" id="node-N1" data-node="N1" data-kind="cyan" tabindex="0" role="button" aria-label="F1 Pemrosesan Pesanan Pelanggan" onclick="selectNode('N1')" onkeydown="handleNodeKey(event, 'N1')">
+                  <rect class="node-rect" x="34" y="50" width="238" height="76" rx="8" />
+                  <rect class="node-accent" x="34" y="50" width="6" height="76" rx="3" />
+                  <text class="node-code" x="50" y="70">F1 · PENJUALAN</text>
+                  <text class="node-title" x="50" y="90">Pesanan Pelanggan</text>
+                  <text class="node-sub" x="50" y="109">Customer Order &amp; Sales Order</text>
+                </g>
+
+                <!-- N2: F2 Pemberian Kredit -->
+                <g class="arch-node" id="node-N2" data-node="N2" data-kind="cyan" tabindex="0" role="button" aria-label="F2 Pemberian Kredit" onclick="selectNode('N2')" onkeydown="handleNodeKey(event, 'N2')">
+                  <rect class="node-rect" x="34" y="148" width="238" height="74" rx="8" />
+                  <rect class="node-accent" x="34" y="148" width="6" height="74" rx="3" />
+                  <text class="node-code" x="50" y="168">F2 · OTORISASI KREDIT</text>
+                  <text class="node-title" x="50" y="188">Pemberian Kredit (C1)</text>
+                  <text class="node-sub" x="50" y="207">Cek Batas Kredit &amp; Persetujuan</text>
+                </g>
+
+                <!-- N3: F3 Pengiriman Barang -->
+                <g class="arch-node is-selected" id="node-N3" data-node="N3" data-kind="cyan" tabindex="0" role="button" aria-label="F3 Pengiriman Barang dan Bill of Lading" onclick="selectNode('N3')" onkeydown="handleNodeKey(event, 'N3')">
+                  <rect class="node-rect" x="34" y="244" width="238" height="78" rx="8" />
+                  <rect class="node-accent" x="34" y="244" width="6" height="78" rx="3" />
+                  <text class="node-code" x="50" y="264">F3 · PENGIRIMAN BARANG</text>
+                  <rect class="node-pill-bg" x="190" y="252" width="74" height="16" rx="4" />
+                  <text class="node-pill-text" x="227" y="263" text-anchor="middle">MULAI TRACE</text>
+                  <text class="node-title" x="50" y="285">Bill of Lading (C5)</text>
+                  <text class="node-sub" x="50" y="304">Titik Kritis Pengakuan Pendapatan</text>
+                </g>
+
+                <!-- N4: F4a Penagihan -->
+                <g class="arch-node" id="node-N4" data-node="N4" data-kind="amber" tabindex="0" role="button" aria-label="F4a Penagihan Pelanggan dan Faktur Penjualan" onclick="selectNode('N4')" onkeydown="handleNodeKey(event, 'N4')">
+                  <rect class="node-rect" x="332" y="54" width="262" height="88" rx="8" />
+                  <rect class="node-accent" x="332" y="54" width="6" height="88" rx="3" />
+                  <text class="node-code" x="348" y="75">F4A · PENAGIHAN (BILLING)</text>
+                  <text class="node-title" x="348" y="96">Faktur &amp; File Transaksi</text>
+                  <text class="node-sub" x="348" y="115">Sales Invoice, Batch Total (C6),</text>
+                  <text class="node-sub" x="348" y="131">Daftar Harga Disetujui (C7)</text>
+                </g>
+
+                <!-- N5: F4b Jurnal & Subledger -->
+                <g class="arch-node" id="node-N5" data-node="N5" data-kind="sage" tabindex="0" role="button" aria-label="F4b Jurnal Penjualan dan Database Piutang Usaha" onclick="selectNode('N5')" onkeydown="handleNodeKey(event, 'N5')">
+                  <rect class="node-rect" x="332" y="234" width="262" height="90" rx="8" />
+                  <rect class="node-accent" x="332" y="234" width="6" height="90" rx="3" />
+                  <text class="node-code" x="348" y="255">F4B · PENCATATAN</text>
+                  <rect class="node-pill-bg" x="510" y="242" width="76" height="16" rx="4" />
+                  <text class="node-pill-text" x="548" y="253" text-anchor="middle">MULAI VOUCH</text>
+                  <text class="node-title" x="348" y="276">Jurnal &amp; Database Piutang</text>
+                  <text class="node-sub" x="348" y="295">Sales Journal &amp; AR Subledger (C10)</text>
+                  <text class="node-sub" x="348" y="311">Catatan: Risiko Duplikasi Faktur (D1)</text>
+                </g>
+
+                <!-- N6: F4c Buku Besar & Neraca Saldo -->
+                <g class="arch-node" id="node-N6" data-node="N6" data-kind="sage" tabindex="0" role="button" aria-label="F4c Buku Besar dan Neraca Saldo Piutang" onclick="selectNode('N6')" onkeydown="handleNodeKey(event, 'N6')">
+                  <rect class="node-rect" x="632" y="138" width="256" height="104" rx="8" />
+                  <rect class="node-accent" x="632" y="138" width="6" height="104" rx="3" />
+                  <text class="node-code" x="648" y="159">F4C · IKHTISAR &amp; PELAPORAN</text>
+                  <text class="node-title" x="648" y="180">Buku Besar &amp; Neraca Saldo</text>
+                  <text class="node-sub" x="648" y="200">General Ledger, AR Trial Balance,</text>
+                  <text class="node-sub" x="648" y="216">Laporan Bulanan (C9) &amp; Rekonsiliasi</text>
+                  <text class="node-sub" x="648" y="232">(C11) · Pengungkapan (C12)</text>
+                </g>
+
+                <!-- N7: F5 Penerimaan Kas -->
+                <g class="arch-node" id="node-N7" data-node="N7" data-kind="coral" tabindex="0" role="button" aria-label="F5 Pemrosesan dan Pencatatan Penerimaan Kas" onclick="selectNode('N7')" onkeydown="handleNodeKey(event, 'N7')">
+                  <rect class="node-rect" x="34" y="388" width="268" height="96" rx="8" />
+                  <rect class="node-accent" x="34" y="388" width="6" height="96" rx="3" />
+                  <text class="node-code" x="50" y="409">F5 · PENERIMAAN KAS</text>
+                  <text class="node-title" x="50" y="430">Kas di Bank &amp; Remittance</text>
+                  <text class="node-sub" x="50" y="449">Prelisting Kas, Remittance Advice,</text>
+                  <text class="node-sub" x="50" y="465">Proof of Cash · Pemisahan Tugas (C3)</text>
+                </g>
+
+                <!-- N8: F6 Retur & Pengurangan Harga -->
+                <g class="arch-node" id="node-N8" data-node="N8" data-kind="coral" tabindex="0" role="button" aria-label="F6 Retur dan Pengurangan Harga Penjualan" onclick="selectNode('N8')" onkeydown="handleNodeKey(event, 'N8')">
+                  <rect class="node-rect" x="330" y="388" width="268" height="96" rx="8" />
+                  <rect class="node-accent" x="330" y="388" width="6" height="96" rx="3" />
+                  <text class="node-code" x="346" y="409">F6 · RETUR PENJUALAN</text>
+                  <text class="node-title" x="346" y="430">Memo Kredit &amp; Jurnal Retur</text>
+                  <text class="node-sub" x="346" y="449">Otorisasi Memo Kredit &amp; Laporan</text>
+                  <text class="node-sub" x="346" y="465">Penerimaan Barang Retur</text>
+                </g>
+
+                <!-- N9: F7-F8 Penghapusan & Penyisihan -->
+                <g class="arch-node" id="node-N9" data-node="N9" data-kind="coral" tabindex="0" role="button" aria-label="F7 dan F8 Penghapusan serta Penyisihan Piutang Tak Tertagih" onclick="selectNode('N9')" onkeydown="handleNodeKey(event, 'N9')">
+                  <rect class="node-rect" x="626" y="388" width="262" height="96" rx="8" />
+                  <rect class="node-accent" x="626" y="388" width="6" height="96" rx="3" />
+                  <text class="node-code" x="642" y="409">F7–F8 · PIUTANG TAK TERTAGIH</text>
+                  <text class="node-title" x="642" y="430">Write-Off &amp; Estimasi CKP</text>
+                  <text class="node-sub" x="642" y="449">Formulir Otorisasi Write-Off &amp;</text>
+                  <text class="node-sub" x="642" y="465">Jurnal Umum Beban Piutang</text>
+                </g>
+              </g>
+
+              <!-- Animated Packet Overlay -->
+              <g id="packets-layer" aria-hidden="true">
+                <circle id="packet-active" class="packet-dot packet-forward" r="5.5" cx="-20" cy="-20" opacity="0" />
+                <circle id="packet-ambient-1" class="packet-dot packet-forward" r="4" cx="-20" cy="-20" opacity="0" />
+                <circle id="packet-ambient-2" class="packet-dot packet-tracing" r="4" cx="-20" cy="-20" opacity="0" />
+                <circle id="packet-ambient-3" class="packet-dot packet-vouching" r="4" cx="-20" cy="-20" opacity="0" />
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Live Event Trace Log Panel -->
+        <section class="panel" aria-labelledby="trace-heading">
+          <div class="diagram-header">
+            <div class="diagram-title-wrap">
+              <span class="data-label">Simulasi Stream Audit</span>
+              <h2 class="section-title" id="trace-heading">Live Event Trace Log Pengujian</h2>
+            </div>
+            <span class="data-label" id="trace-progress-label">Langkah 0 / 6</span>
+          </div>
+
+          <div class="trace-controls">
+            <div class="field-group">
+              <label class="data-label" for="scenario-select">Skenario Simulasi Audit</label>
+              <select id="scenario-select" class="field-select" onchange="changeScenario(this.value)">
+                <option value="normal">1. Siklus Normal Hillsburg Hardware (F1–F8)</option>
+                <option value="tracing">2. Tracing Maju: Deteksi Pengiriman Belum Ditagih (Kelengkapan)</option>
+                <option value="vouching">3. Vouching Mundur: Deteksi Penjualan Fiktif &amp; Cutoff (Keterjadian)</option>
+                <option value="settlement">4. Pengujian Kas, Retur &amp; Otorisasi Write-Off (F5–F8)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="data-label" for="speed-select">Kecepatan Stream</label>
+              <select id="speed-select" class="field-select" onchange="changeSpeed(this.value)">
+                <option value="2200">0.5x (Lambat)</option>
+                <option value="1400" selected>1x (Normal)</option>
+                <option value="750">2x (Cepat)</option>
+              </select>
+            </div>
+            <div class="trace-btn-row">
+              <button type="button" class="btn btn-primary" id="btn-play-pause" onclick="togglePlay()">
+                Jeda Stream
+              </button>
+              <button type="button" class="btn" onclick="stepTrace()">
+                Langkah +1
+              </button>
+              <button type="button" class="btn" onclick="resetTrace()">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div class="trace-well" id="trace-log-container" role="log" aria-live="polite" aria-label="Daftar kejadian trace audit"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Interactive Node Inspector -->
+      <aside class="panel inspector-panel" aria-labelledby="inspector-heading">
+        <div class="inspector-top">
+          <div>
+            <span class="data-label">Inspeksi Simpul Interaktif</span>
+            <h2 class="section-title" id="inspector-heading">Rincian Fungsi &amp; Audit</h2>
+          </div>
+          <div class="inspector-nav">
+            <button type="button" class="btn" onclick="navigateNode(-1)" aria-label="Simpul sebelumnya">← Sblm</button>
+            <button type="button" class="btn" onclick="navigateNode(1)" aria-label="Simpul berikutnya">Brkt →</button>
+          </div>
+        </div>
+
+        <div id="inspector-body"></div>
+      </aside>
+    </main>
+
+    <!-- 7 Transaction-Related Audit Objectives Matrix (Table 14-2) -->
+    <section class="panel" aria-labelledby="matrix-heading">
+      <div class="table-header-row">
+        <div>
+          <span class="data-label">Referensi Standar · Tabel 14-2 Arens</span>
+          <h2 class="section-title" id="matrix-heading">Matriks 7 Tujuan Audit Transaksi Penjualan (TOC &amp; STOT)</h2>
+        </div>
+        <div class="mode-buttons" role="group" aria-label="Filter matriks tujuan audit">
+          <button type="button" class="btn btn-mode" data-obj-filter="all" aria-pressed="true" onclick="filterObjectives('all')">Semua (7)</button>
+          <button type="button" class="btn btn-mode" data-obj-filter="vouching" aria-pressed="false" onclick="filterObjectives('vouching')">Arah Vouching</button>
+          <button type="button" class="btn btn-mode" data-obj-filter="tracing" aria-pressed="false" onclick="filterObjectives('tracing')">Arah Tracing</button>
+          <button type="button" class="btn btn-mode" data-obj-filter="accuracy" aria-pressed="false" onclick="filterObjectives('accuracy')">Akurasi, Waktu &amp; Lainnya</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Tujuan Audit (Asersi)</th>
+              <th>Pengendalian Kunci (Hillsburg Hardware)</th>
+              <th>Test of Control (TOC)</th>
+              <th>Substantive Test of Transactions (STOT)</th>
+              <th>Arah Uji</th>
+            </tr>
+          </thead>
+          <tbody id="objectives-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Interactive Drill: Uji Pemahaman Arah Pengujian -->
+    <section class="panel" aria-labelledby="drill-heading">
+      <div class="table-header-row">
+        <div>
+          <span class="data-label">Latihan Kasus Audit · Arens Bab 14</span>
+          <h2 class="section-title" id="drill-heading">Uji Penentuan Arah Pengujian &amp; Prosedur Audit</h2>
+        </div>
+        <div class="trace-btn-row">
+          <span class="data-label" id="drill-score-label" style="align-self: center;">Skor: 0 / 3 Terjawab</span>
+          <button type="button" class="btn" id="btn-reset-drill" onclick="resetDrill(this)">Reset Latihan</button>
+        </div>
+      </div>
+      <div class="drill-grid" id="drill-container"></div>
+    </section>
+
+    <footer class="footer-note">
+      <span>Sumber Materi: Alvin A. Arens, Randal J. Elder, Mark S. Beasley, &amp; Chris E. Hogan — <em>Auditing and Assurance Services: An Integrated Approach</em>, Edisi 18, Bab 14 &amp; Bab 16.</span>
+      <span class="data-label">Self-Contained Interactive Architecture Explorer</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const NODE_ORDER = [`N1`, `N2`, `N3`, `N4`, `N5`, `N6`, `N7`, `N8`, `N9`];
+
+    const NODES_DATA = {
+      N1: {
+        id: `N1`,
+        code: `F1 · PENJUALAN`,
+        title: `Pemrosesan Pesanan Pelanggan`,
+        kind: `cyan`,
+        badgeClass: `badge-cyan`,
+        txClass: `Penjualan (Sales)`,
+        accounts: `Penjualan · Piutang Usaha (Inisiasi)`,
+        summary: `Permintaan barang dari pelanggan menginisiasi seluruh siklus penjualan dan penagihan. Secara hukum, pesanan pelanggan merupakan penawaran untuk membeli barang sesuai syarat yang ditentukan dan memicu pembuatan pesanan penjualan secara otomatis atau manual.`,
+        docs: [
+          `Pesanan Pelanggan (Customer Order)`,
+          `Pesanan Penjualan (Sales Order)`
+        ],
+        controls: [
+          `Pesanan penjualan diberi nomor urut otomatis oleh sistem setelah menerima pesanan pelanggan.`,
+          `Hanya pesanan dari pelanggan yang terdaftar pada file induk pelanggan yang diproses.`,
+          `Catatan Hillsburg Hardware (C2): Penjualan yang dicatat harus didukung pesanan pelanggan yang telah disetujui.`
+        ],
+        toc: [
+          `Periksa sampel pesanan pelanggan dan pesanan penjualan untuk memverifikasi kelengkapan otorisasi dan kesesuaian data.`
+        ],
+        stot: [
+          `Dalam pengujian Occurrence (Vouching), cocokkan rincian faktur dan bill of lading kembali ke pesanan penjualan dan pesanan pelanggan (prosedur 13d & 13e).`
+        ],
+        tracingRole: `Menjadi titik verifikasi sekunder bila dokumen pengiriman tidak memiliki referensi pesanan pelanggan yang valid.`,
+        vouchingRole: `Titik akhir pembuktian Keterjadian (Occurrence): memastikan penjualan yang dicatat di jurnal benar-benar berawal dari permintaan pelanggan nyata.`,
+        tdbImpact: `Dokumen pesanan pelanggan mendukung investigasi selisih konfirmasi piutang pada Fase III.`
+      },
+      N2: {
+        id: `N2`,
+        code: `F2 · OTORISASI KREDIT`,
+        title: `Pemberian Kredit (Granting Credit)`,
+        kind: `cyan`,
+        badgeClass: `badge-cyan`,
+        txClass: `Penjualan (Sales)`,
+        accounts: `Piutang Usaha · Cadangan Kerugian Piutang (Dampak Valuasi)`,
+        summary: `Sebelum barang dikirim, pejabat berwenang atau sistem ERP harus menyetujui kredit pelanggan untuk meminimalkan piutang tak tertagih. Pemisahan fungsi kredit dari fungsi penjualan wajib dijaga agar staf penjualan tidak meloloskan kredit berisiko demi komisi.`,
+        docs: [
+          `Pesanan Pelanggan / Pesanan Penjualan dengan Tanda Persetujuan Kredit`,
+          `Database Batas Kredit Pelanggan (Credit Limit Master File)`
+        ],
+        controls: [
+          `Hillsburg Hardware (C1): Kredit disetujui otomatis oleh komputer melalui perbandingan nilai pesanan terhadap batas kredit terotorisasi.`,
+          `Pemisahan tugas: Bagian penjualan tidak memiliki wewenang mengubah batas kredit atau menyetujui kredit secara manual.`
+        ],
+        toc: [
+          `Gunakan pendekatan Test Data (pengujian data simulasi) untuk menguji apakah program menolak pesanan melebihi batas kredit dan menerima yang berada di bawah batas.`,
+          `Periksa sampel pesanan pelanggan untuk bukti persetujuan kredit (prosedur 13e).`
+        ],
+        stot: [
+          `Tinjau pesanan bernilai besar atau melewati batas kredit guna menilai potensi masalah kolektibilitas dan kecukupan penyisihan piutang.`
+        ],
+        tracingRole: `Pesanan yang ditolak kreditnya tidak boleh diterbitkan dokumen pengiriman sehingga tidak ditagih.`,
+        vouchingRole: `Memastikan transaksi penjualan yang tercatat melalui prosedur otorisasi kredit yang sah dan bukan pengiriman fiktif kepada pelanggan fiktif.`,
+        tdbImpact: `Kelemahan pengendalian kredit meningkatkan risiko salah saji pada Nilai Realisasi Bersih (Realizable Value) Piutang dan memperluas pengujian umur piutang di Bab 16.`
+      },
+      N3: {
+        id: `N3`,
+        code: `F3 · PENGIRIMAN BARANG`,
+        title: `Pengiriman Barang & Bill of Lading`,
+        kind: `cyan`,
+        badgeClass: `badge-cyan`,
+        txClass: `Penjualan (Sales)`,
+        accounts: `Penjualan · Piutang Usaha · Persediaan & HPP (Kaitan Siklus Persediaan)`,
+        summary: `Titik paling kritis dalam siklus karena perusahaan menyerahkan kepemilikan aset. Standar akuntansi menetapkan pendapatan diakui saat kewajiban pelaksanaan terpenuhi—umumnya ketika barang dikirim. Dokumen pengiriman (Bill of Lading) diterbitkan saat pengiriman dan memicu penagihan serta pembaruan persediaan perpetual.`,
+        docs: [
+          `Dokumen Pengiriman (Shipping Document / Bill of Lading)`,
+          `Catatan Persediaan Perpetual (Perpetual Inventory Records)`
+        ],
+        controls: [
+          `Hillsburg Hardware (C5): Dokumen pengiriman bernomor urut tercetak (prenumbered) dan dipertanggungjawabkan urutannya setiap minggu.`,
+          `Hillsburg Hardware (C4): Dokumen pengiriman dikirim secara elektronik ke bagian penagihan setiap hari untuk ditagih pada hari berikutnya.`,
+          `Defisiensi Hillsburg (D2): Kurangnya pengendalian khusus untuk menguji ketepatan waktu (timing) pencatatan penjualan.`
+        ],
+        toc: [
+          `Pertanggungjawabkan urutan nomor dokumen pengiriman (account for sequence) guna memastikan tidak ada pengiriman yang hilang atau ganda (prosedur 10).`,
+          `Amati apakah dokumen pengiriman diteruskan ke penagihan setiap hari.`
+        ],
+        stot: [
+          `Tracing Maju (Kelengkapan): Pilih sampel dokumen pengiriman dan telusuri ke faktur penjualan serta jurnal penjualan (prosedur 11).`,
+          `Uji Ketepatan Waktu (Timing/Cutoff): Bandingkan tanggal pada Bill of Lading dengan tanggal pencatatan di jurnal penjualan (prosedur 13b & 13c).`
+        ],
+        tracingRole: `TITIK MULAI (START) TRACING MAJU: Auditor memilih sampel Bill of Lading dan menelusurinya ke depan ke Faktur dan Jurnal Penjualan untuk menguji Asersi Kelengkapan.`,
+        vouchingRole: `Bukti fisik utama dalam Vouching Mundur bahwa barang benar-benar keluar dari gudang dan dikirim ke pelanggan.`,
+        tdbImpact: `Menentukan ketepatan uji pisah batas (cutoff) akhir tahun pada Piutang Usaha serta menjadi prosedur alternatif saat konfirmasi piutang tidak dibalas.`
+      },
+      N4: {
+        id: `N4`,
+        code: `F4A · PENAGIHAN`,
+        title: `Penagihan Pelanggan & Faktur Penjualan`,
+        kind: `amber`,
+        badgeClass: `badge-amber`,
+        txClass: `Penjualan (Sales)`,
+        accounts: `Penjualan · Piutang Usaha`,
+        summary: `Bagian penagihan menerbitkan faktur penjualan sebagai pemberitahuan jumlah tagihan dan jatuh tempo kepada pelanggan, sekaligus menghasilkan file transaksi penjualan secara real-time. Penagihan yang akurat memerlukan kecocokan kuantitas yang dikirim dengan daftar harga resmi.`,
+        docs: [
+          `Faktur Penjualan (Sales Invoice)`,
+          `File Transaksi Penjualan (Sales Transaction File)`,
+          `File Daftar Harga Disetujui (Approved Price List)`
+        ],
+        controls: [
+          `Hillsburg Hardware (C6): Total batch kuantitas yang dikirim dibandingkan dengan kuantitas yang ditagih.`,
+          `Hillsburg Hardware (C7): Harga jual satuan diambil otomatis dari file daftar harga yang telah disetujui.`,
+          `Hillsburg Hardware (C8): Klasifikasi akun diverifikasi secara internal.`,
+          `Defisiensi Hillsburg (D1): Tidak ada verifikasi internal untuk mencegah pencatatan faktur penjualan lebih dari satu kali.`
+        ],
+        toc: [
+          `Periksa arsip total batch untuk melihat paraf/inisial petugas kontrol data (prosedur 8).`,
+          `Periksa daftar harga resmi untuk akurasi dan otorisasi perubahannya sepanjang tahun (prosedur 9).`
+        ],
+        stot: [
+          `Uji Akurasi (Three-way match): Hitung ulang harga, perkalian (extensions), dan penjumlahan pada faktur penjualan; cocokkan kuantitas dan deskripsi ke Bill of Lading dan Pesanan Pelanggan (prosedur 13b–13e).`,
+          `Periksa klasifikasi akun pada faktur penjualan.`
+        ],
+        tracingRole: `Pos perantara Tracing Maju: memastikan setiap Bill of Lading telah diterbitkan faktur penjualannya (mencegah unbilled shipments).`,
+        vouchingRole: `Pos perantara Vouching Mundur: memastikan setiap entri faktur di jurnal memiliki dokumen faktur asli yang didukung pengiriman nyata.`,
+        tdbImpact: `Kesalahan harga atau perkalian pada faktur langsung menyebabkan salah saji saldo akhir Piutang Usaha dan Penjualan.`
+      },
+      N5: {
+        id: `N5`,
+        code: `F4B · PENCATATAN`,
+        title: `Jurnal Penjualan & Database Piutang Usaha`,
+        kind: `sage`,
+        badgeClass: `badge-sage`,
+        txClass: `Penjualan (Sales)`,
+        accounts: `Penjualan · Piutang Usaha (Subledger)`,
+        summary: `File transaksi penjualan digunakan untuk menghasilkan Jurnal Penjualan dan memperbarui Database Piutang Usaha (Accounts Receivable Subsidiary Ledger) per pelanggan secara simultan. Jumlah seluruh saldo pelanggan di database harus selalu sama dengan akun pengendali di Buku Besar.`,
+        docs: [
+          `Jurnal atau Daftar Penjualan (Sales Journal / Listing)`,
+          `Database Piutang Usaha (Accounts Receivable Database / Subledger)`
+        ],
+        controls: [
+          `Hillsburg Hardware (C10): Komputer memposting transaksi penjualan secara otomatis ke catatan pembantu piutang usaha dan ke Buku Besar.`,
+          `Pemisahan tugas (C3): Petugas pencatatan penjualan dan database piutang tidak menangani penerimaan kas fisik.`
+        ],
+        toc: [
+          `Gunakan perangkat lunak audit untuk menelusuri posting dari batch transaksi penjualan ke catatan pembantu piutang dan Buku Besar.`,
+          `Periksa urutan nomor faktur penjualan dalam jurnal penjualan untuk mendeteksi nomor hilang atau duplikat (prosedur 12).`
+        ],
+        stot: [
+          `Vouching Mundur (Occurrence): Pilih sampel entri penjualan dari Jurnal Penjualan dan lakukan vouching ke faktur penjualan, bill of lading, pesanan penjualan, dan pesanan pelanggan (prosedur 14).`,
+          `Uji Posting & Pengikhtisaran: Lakukan footing dan cross-footing Jurnal Penjualan menggunakan software audit dan telusuri entri ke Database Piutang (prosedur 2 & 13a).`
+        ],
+        tracingRole: `TITIK TUJUAN TRACING MAJU: Memastikan dokumen pengiriman dan faktur penjualan benar-benar masuk ke Jurnal Penjualan dan Database Piutang.`,
+        vouchingRole: `TITIK MULAI (START) VOUCHING MUNDUR: Auditor mengambil sampel dari Jurnal Penjualan lalu mundur ke dokumen sumber untuk memastikan transaksi tidak fiktif.`,
+        tdbImpact: `Integritas database piutang menjadi populasi utama saat auditor memilih sampel pelanggan untuk pengiriman konfirmasi Piutang Usaha.`
+      },
+      N6: {
+        id: `N6`,
+        code: `F4C · BUKU BESAR & PELAPORAN`,
+        title: `Buku Besar, Neraca Saldo AR & Pelaporan`,
+        kind: `sage`,
+        badgeClass: `badge-sage`,
+        txClass: `Seluruh Kelas Transaksi (Agregasi & Pengungkapan)`,
+        accounts: `Semua Akun Siklus Penjualan & Penagihan`,
+        summary: `Total dari jurnal diringkas ke Buku Besar (General Ledger). Dari Database Piutang disusun Neraca Saldo Piutang Usaha (AR Trial Balance) beserta analisis umur piutang, dan setiap bulan dikirim Laporan Bulanan kepada pelanggan sebagai kontrol independen eksternal.`,
+        docs: [
+          `Buku Besar (General Ledger)`,
+          `Neraca Saldo Piutang Usaha (Accounts Receivable Trial Balance)`,
+          `Laporan Bulanan Pelanggan (Monthly Statement)`
+        ],
+        controls: [
+          `Hillsburg Hardware (C11): Database piutang usaha direkonsiliasi dengan Buku Besar setiap bulan.`,
+          `Hillsburg Hardware (C9): Laporan bulanan dikirim kepada setiap pelanggan setiap bulan (verifikasi oleh pelanggan atas saldo mereka).`,
+          `Hillsburg Hardware (C12): Bendahara meninjau aktivitas penjualan untuk agregasi yang tepat dan pengungkapan catatan kaki yang dipersyaratkan.`
+        ],
+        toc: [
+          `Periksa bukti pelaksanaan rekonsiliasi bulanan antara database piutang dan Buku Besar serta uji akurasinya (prosedur 7).`,
+          `Amati pengiriman laporan bulanan pelanggan dan tanyakan siapa yang menangani keluhan pelanggan (prosedur 6).`,
+          `Periksa dokumentasi tinjauan bendahara atas pengungkapan laporan keuangan (prosedur 22).`
+        ],
+        stot: [
+          `Bandingkan total penjualan di Buku Besar dengan angka agregat pada laporan keuangan (prosedur 23).`,
+          `Baca pengungkapan catatan kaki terkait pengakuan pendapatan, piutang pihak berelasi, dan piutang yang dijaminkan (prosedur 24).`
+        ],
+        tracingRole: `Titik akhir verifikasi Posting & Pengikhtisaran dari Jurnal Penjualan menuju Buku Besar.`,
+        vouchingRole: `Saldo Buku Besar dan Neraca Saldo Piutang yang janggal memicu prosedur analitis substantif dan vouching ke jurnal terkait.`,
+        tdbImpact: `Menjadi jembatan langsung ke Fase III: Detail tie-in Neraca Saldo Umur Piutang ke Buku Besar, Konfirmasi Piutang, serta asersi Penyajian & Pengungkapan.`
+      },
+      N7: {
+        id: `N7`,
+        code: `F5 · PENERIMAAN KAS`,
+        title: `Pemrosesan & Pencatatan Penerimaan Kas`,
+        kind: `coral`,
+        badgeClass: `badge-coral`,
+        txClass: `Penerimaan Kas (Cash Receipts)`,
+        accounts: `Debit: Kas di Bank · Kredit: Piutang Usaha`,
+        summary: `Meliputi penerimaan, penyetoran ke bank, dan pencatatan kas (tunai, cek, transfer elektronik). Kekhawatiran audit terbesar adalah pencurian kas sebelum atau sesudah dicatat, termasuk skema lapping piutang usaha (penundaan pencatatan penerimaan kas untuk menutupi kekurangan kas).`,
+        docs: [
+          `Remittance Advice`,
+          `Daftar Awal Penerimaan Kas (Prelisting of Cash Receipts)`,
+          `File Transaksi & Jurnal Penerimaan Kas (Cash Receipts Journal)`
+        ],
+        controls: [
+          `Pemisahan tugas ketat (C3): Personel yang membuka surat/membuat prelisting dan menyetor kas tidak boleh memiliki akses ke catatan piutang atau Buku Besar.`,
+          `Penyetoran penuh secara harian ke bank dan penyusunan rekonsiliasi bank bulanan oleh pihak independen.`
+        ],
+        toc: [
+          `Amati apakah pencatatan prelisting dilakukan segera saat cek/pembayaran diterima dan pisah tugas dijalankan.`,
+          `Periksa bukti persetujuan potongan tunai pada remittance advice.`
+        ],
+        stot: [
+          `Lakukan Proof of Cash Receipts: rekonsiliasikan total penerimaan kas di Jurnal Penerimaan Kas dengan setoran aktual pada rekening koran bank selama satu periode.`,
+          `Tracing dari prelisting penerimaan kas ke jurnal penerimaan kas dan rekening koran untuk menguji asersi Kelengkapan (mencegah pencurian kas sebelum dicatat).`,
+          `Telusuri entri kredit di database piutang ke jurnal penerimaan kas.`
+        ],
+        tracingRole: `KRITIS PADA KAS: Auditor lebih fokus pada asersi Kelengkapan penerimaan kas (apakah seluruh kas yang diterima pelanggan telah disetor dan dicatat) dengan menelusuri dari Prelisting ke Jurnal & Bank.`,
+        vouchingRole: `Memastikan entri penerimaan kas di jurnal benar-benar didukung oleh setoran bank riil dan bukan penyesuaian fiktif.`,
+        tdbImpact: `Mengurangi risiko lapping dan mendukung pengujian saldo akhir Kas di Bank (Bab 23) serta pencocokan pelunasan piutang setelah tanggal neraca (subsequent cash receipts).`
+      },
+      N8: {
+        id: `N8`,
+        code: `F6 · RETUR PENJUALAN`,
+        title: `Retur & Pengurangan Harga Penjualan`,
+        kind: `coral`,
+        badgeClass: `badge-coral`,
+        txClass: `Retur & Pengurangan Harga Penjualan`,
+        accounts: `Debit: Retur & Pengurangan Harga · Kredit: Piutang Usaha`,
+        summary: `Penanganan barang yang dikembalikan pelanggan atau pemberian pengurangan harga. Karena retur menurunkan pendapatan dan piutang, akun ini berisiko disalahgunakan untuk menutupi pencurian kas (dengan mencatat memo kredit fiktif) atau memanipulasi pisah batas laba akhir tahun.`,
+        docs: [
+          `Memo Kredit (Credit Memo)`,
+          `Jurnal Retur & Pengurangan Harga Penjualan`,
+          `Laporan Penerimaan Barang Retur (Receiving Report)`
+        ],
+        controls: [
+          `Setiap memo kredit harus bernomor urut dan disetujui oleh pejabat yang berwenang (independen dari fungsi kas dan piutang).`,
+          `Memo kredit untuk retur fisik barang wajib dilampiri bukti penerimaan barang dari bagian gudang/penerimaan.`
+        ],
+        toc: [
+          `Periksa sampel memo kredit untuk bukti otorisasi pejabat berwenang dan kelengkapan laporan penerimaan barang retur.`
+        ],
+        stot: [
+          `Vouching memo kredit ke laporan penerimaan barang untuk memastikan retur benar terjadi (Occurrence).`,
+          `Tinjau retur penjualan setelah tanggal neraca guna menguji potensi salah saji pisah batas (cutoff) penjualan akhir tahun.`
+        ],
+        tracingRole: `Menelusuri laporan penerimaan barang retur ke memo kredit dan jurnal retur guna memastikan seluruh kewajiban pengurangan piutang telah dicatat (Kelengkapan).`,
+        vouchingRole: `Memverifikasi bahwa memo kredit yang dicatat bukan untuk menutupi penggelapan kas pelanggan atau penjualan fiktif akhir periode.`,
+        tdbImpact: `Memengaruhi evaluasi kewajaran Piutang Usaha akhir tahun dan pengujian pisah batas retur penjualan setelah tanggal neraca.`
+      },
+      N9: {
+        id: `N9`,
+        code: `F7–F8 · PIUTANG TAK TERTAGIH`,
+        title: `Penghapusan & Penyisihan Piutang Tak Tertagih`,
+        kind: `coral`,
+        badgeClass: `badge-coral`,
+        txClass: `Penghapusan Piutang & Beban Piutang Tak Tertagih`,
+        accounts: `Penghapusan: Dr. CKP / Cr. Piutang · Penyisihan: Dr. Beban CKP / Cr. CKP`,
+        summary: `Mencakup dua fungsi: (F7) menghapus piutang spesifik yang benar-benar tidak dapat ditagih, dan (F8) mencatat estimasi beban piutang tak tertagih (CKP) secara periodik. Risiko utama pada F7 adalah penghapusan piutang yang sebenarnya sudah dibayar pelanggan tetapi kasnya digelapkan karyawan.`,
+        docs: [
+          `Formulir Otorisasi Penghapusan Piutang (Uncollectible Account Authorization Form)`,
+          `Jurnal Umum (General Journal)`,
+          `Skedul Analisis Umur Piutang (Aged Trial Balance)`
+        ],
+        controls: [
+          `Penghapusan piutang hanya boleh dilakukan setelah persetujuan tertulis pejabat berwenang (mis. Bendahara/Controller) yang tidak menangani kas maupun pencatatan piutang.`,
+          `Penghapusan dipantau ulang melalui laporan periodik guna mendeteksi pemulihan piutang.`
+        ],
+        toc: [
+          `Periksa formulir otorisasi penghapusan piutang untuk memastikan tanda tangan persetujuan resmi dan dokumentasi upaya penagihan.`,
+          `Uji pengendalian manajemen atas proses estimasi cadangan kerugian piutang.`
+        ],
+        stot: [
+          `Lakukan vouching entri penghapusan di jurnal umum ke formulir otorisasi dan korespondensi penagihan.`,
+          `Periksa konsistensi dan kewajaran asumsi estimasi beban piutang tak tertagih dibandingkan tahun sebelumnya dan kondisi ekonomi.`
+        ],
+        tracingRole: `Memastikan setiap persetujuan penghapusan atau estimasi akhir periode telah dijurnal dengan tepat.`,
+        vouchingRole: `Memastikan penghapusan piutang benar-benar sah dan tidak dipakai menyembunyikan penyelewengan penerimaan kas.`,
+        tdbImpact: `Langsung menentukan kewajaran asersi Nilai Realisasi Bersih (Realizable Value) pada saldo akhir Piutang Usaha dan Cadangan Kerugian Piutang di Bab 16.`
+      }
+    };
+
+    const MODE_DESCRIPTIONS = {
+      all: `Menampilkan keseluruhan arsitektur: aliran transaksi bisnis maju (kiri ke kanan), jalur pengujian Tracing (Kelengkapan), Vouching (Keterjadian), serta penyelesaian kas dan penyesuaian piutang.`,
+      forward: `Fokus Siklus Transaksi Maju: alur akuntansi riil dari F1 Pesanan Pelanggan → F2 Kredit → F3 Pengiriman (Bill of Lading) → F4 Penagihan & Jurnal/Subledger → F4c Buku Besar → F5 Penerimaan Kas.`,
+      tracing: `Fokus Tracing Maju (Asersi Kelengkapan / Completeness): dimulai dari Dokumen Pengiriman (Bill of Lading) di F3 → Faktur Penjualan (F4a) → Jurnal & Database Piutang (F4b) → Buku Besar (F4c) untuk mendeteksi pengiriman yang belum ditagih (understatement).`,
+      vouching: `Fokus Vouching Mundur (Asersi Keterjadian / Occurrence): dimulai dari Jurnal Penjualan & Database Piutang (F4b) → mundur ke Faktur Penjualan (F4a) → Bill of Lading (F3) → Pesanan Pelanggan & Kredit (F1–F2) untuk mendeteksi penjualan fiktif (overstatement).`,
+      settlement: `Fokus Penyelesaian Kas & Penyesuaian Piutang (F5–F8): pengujian penerimaan kas (Prelisting & Proof of Cash), Memo Kredit retur penjualan, serta otorisasi penghapusan dan estimasi CKP yang memengaruhi Buku Besar dan subledger.`
+    };
+
+    const SCENARIOS = {
+      normal: [
+        { step: `STEP 01`, flow: `forward`, wire: `w-f1-f2`, from: `F1 Pesanan`, to: `F2 Kredit`, targetNode: `N2`, doc: `CO #8841 → SO #4102`, msg: `Pesanan pelanggan diterima via portal; sistem cek batas kredit otomatis (C1).`, status: `SESUAI` },
+        { step: `STEP 02`, flow: `forward`, wire: `w-f2-f3`, from: `F2 Kredit`, to: `F3 Pengiriman`, targetNode: `N3`, doc: `SO #4102 Disetujui`, msg: `Kredit lolos batas; gudang menerbitkan Bill of Lading bernomor urut (C5).`, status: `SESUAI` },
+        { step: `STEP 03`, flow: `forward`, wire: `w-f3-f4a`, from: `F3 Pengiriman`, to: `F4a Penagihan`, targetNode: `N4`, doc: `BOL #2164 → INV #5431`, msg: `Pengiriman barang memicu penagihan; sistem menarik harga dari daftar harga resmi (C7).`, status: `SESUAI` },
+        { step: `STEP 04`, flow: `forward`, wire: `w-f4a-f4b`, from: `F4a Penagihan`, to: `F4b Jurnal & AR`, targetNode: `N5`, doc: `INV #5431 → Sales Journal`, msg: `Total batch kuantitas diverifikasi (C6); sistem memposting otomatis ke Jurnal & Subledger AR (C10).`, status: `SESUAI` },
+        { step: `STEP 05`, flow: `forward`, wire: `w-f4b-f4c`, from: `F4b Jurnal & AR`, to: `F4c Buku Besar`, targetNode: `N6`, doc: `Batch Posting → GL #4010`, msg: `Rekonsiliasi bulanan Subledger AR ke Buku Besar (C11) & pengiriman laporan bulanan pelanggan (C9).`, status: `SESUAI` },
+        { step: `STEP 06`, flow: `control`, wire: `w-ctrl-f5`, from: `F5 Penerimaan Kas`, to: `F4b Subledger AR`, targetNode: `N7`, doc: `RA #5431 · Prelisting #19`, msg: `Pelanggan melunasi faktur; Proof of Cash mencocokkan jurnal kas dengan rekening koran bank.`, status: `SESUAI` }
+      ],
+      tracing: [
+        { step: `STEP 01`, flow: `tracing`, wire: `w-tr-1`, from: `F3 Bill of Lading`, to: `F4a Penagihan`, targetNode: `N4`, doc: `Uji Urutan BOL #2163–#2172`, msg: `Auditor memeriksa urutan Bill of Lading bernomor urut (C5) dan menelusuri ke Faktur Penjualan.`, status: `SESUAI` },
+        { step: `STEP 02`, flow: `tracing`, wire: `w-tr-1`, from: `F3 Bill of Lading`, to: `F4a Penagihan`, targetNode: `N4`, doc: `BOL #2169 · Tanpa Faktur`, msg: `TEMUAN KELENGKAPAN: Barang pada BOL #2169 telah dikirim 31 Agustus, namun belum diterbitkan faktur!`, status: `TEMUAN` },
+        { step: `STEP 03`, flow: `tracing`, wire: `w-tr-2`, from: `F4a Faktur`, to: `F4b Jurnal Penjualan`, targetNode: `N5`, doc: `INV #5431–#5440`, msg: `Menelusuri faktur yang terbit ke Jurnal Penjualan untuk memastikan tidak ada transaksi tertinggal (Prosedur 11).`, status: `SESUAI` },
+        { step: `STEP 04`, flow: `tracing`, wire: `w-tr-3`, from: `F4b Jurnal & AR`, to: `F4c Buku Besar`, targetNode: `N6`, doc: `Footing Jurnal → GL`, msg: `Menjumlahkan ulang (footing) Jurnal Penjualan dan menelusuri totalnya ke Buku Besar Penjualan & Piutang.`, status: `SESUAI` }
+      ],
+      vouching: [
+        { step: `STEP 01`, flow: `vouching`, wire: `w-vo-1`, from: `F4b Jurnal Penjualan`, to: `F4a Faktur Penjualan`, targetNode: `N4`, doc: `Sampel Jurnal INV #5438`, msg: `Auditor memilih entri penjualan bernilai material dari Jurnal Penjualan dan memverifikasi ke arsip Faktur.`, status: `SESUAI` },
+        { step: `STEP 02`, flow: `vouching`, wire: `w-vo-1`, from: `F4b Jurnal Penjualan`, to: `F4a Faktur Penjualan`, targetNode: `N5`, doc: `INV #5434 (Tercatat 2x)`, msg: `TEMUAN DEFISIENSI D1: Faktur #5434 tercatat ganda di Jurnal Penjualan akibat kurangnya verifikasi internal.`, status: `TEMUAN` },
+        { step: `STEP 03`, flow: `vouching`, wire: `w-vo-2`, from: `F4a Faktur Penjualan`, to: `F3 Bill of Lading`, targetNode: `N3`, doc: `INV #5438 vs BOL #2170`, msg: `Vouching ke Bill of Lading; tanggal faktur 31 Des namun barang baru dikirim 2 Jan (risiko cutoff / D2).`, status: `TEMUAN` },
+        { step: `STEP 04`, flow: `vouching`, wire: `w-vo-3`, from: `F3 Bill of Lading`, to: `F1 Pesanan & Kredit`, targetNode: `N1`, doc: `BOL #2165 → SO #4103 → CO`, msg: `Vouching tuntas hingga Pesanan Pelanggan dan bukti persetujuan kredit (C1/C2) untuk memastikan pelanggan riil.`, status: `SESUAI` }
+      ],
+      settlement: [
+        { step: `STEP 01`, flow: `forward`, wire: `w-f4c-f5`, from: `F4c Laporan Bulanan`, to: `F5 Penerimaan Kas`, targetNode: `N7`, doc: `Monthly Statement (C9)`, msg: `Laporan bulanan dikirim ke pelanggan; pembayaran masuk dicatat di Prelisting harian oleh resepsionis.`, status: `SESUAI` },
+        { step: `STEP 02`, flow: `control`, wire: `w-ctrl-f5`, from: `F5 Penerimaan Kas`, to: `F4b Database Piutang`, targetNode: `N7`, doc: `Prelisting vs Rekening Koran`, msg: `Uji Proof of Cash Receipts: mencocokkan total kas masuk di jurnal dengan setoran bank guna mendeteksi lapping.`, status: `SESUAI` },
+        { step: `STEP 03`, flow: `control`, wire: `w-ctrl-f6`, from: `F6 Retur Penjualan`, to: `F4b Database Piutang`, targetNode: `N8`, doc: `Memo Kredit #CM-209`, msg: `TEMUAN: Memo Kredit #CM-209 dibuat tanpa laporan penerimaan barang retur atau persetujuan pejabat berwenang.`, status: `TEMUAN` },
+        { step: `STEP 04`, flow: `control`, wire: `w-ctrl-f78`, from: `F7–F8 Write-Off & CKP`, to: `F4c Buku Besar`, targetNode: `N9`, doc: `Form Write-Off #WO-14`, msg: `Verifikasi otorisasi tertulis Controller atas penghapusan piutang & evaluasi kewajaran estimasi CKP (TDB).`, status: `SESUAI` }
+      ]
+    };
+
+    const OBJECTIVES_MATRIX = [
+      {
+        category: `vouching`,
+        objective: `1. Keterjadian (Occurrence)`,
+        sub: `Penjualan tercatat benar-benar dikirim ke pelanggan nonfiktif`,
+        control: `Kredit disetujui otomatis (C1); didukung BOL & pesanan disetujui (C2); total batch (C6); laporan bulanan (C9); Defisiensi: kurang verifikasi duplikasi faktur (D1).`,
+        toc: `Periksa bukti persetujuan kredit; periksa faktur terhadap BOL & CO; amati pengiriman laporan bulanan.`,
+        stot: `Vouching entri Jurnal Penjualan ke Faktur, Bill of Lading, SO, dan CO; pertanggungjawabkan urutan faktur.`,
+        direction: `Vouching Mundur (Jurnal → Dokumen)`
+      },
+      {
+        category: `tracing`,
+        objective: `2. Kelengkapan (Completeness)`,
+        sub: `Seluruh transaksi pengiriman yang terjadi telah ditagih & dicatat`,
+        control: `Dokumen pengiriman bernomor urut tercetak & dipertanggungjawabkan mingguan (C5); pencocokan batch kuantitas (C6).`,
+        toc: `Pertanggungjawabkan urutan nomor dokumen pengiriman (BOL); periksa arsip total batch untuk paraf kontrol data.`,
+        stot: `Tracing sampel Bill of Lading ke Faktur Penjualan dan Jurnal Penjualan untuk memastikan seluruhnya tercatat.`,
+        direction: `Tracing Maju (Dokumen → Jurnal)`
+      },
+      {
+        category: `accuracy`,
+        objective: `3. Keakuratan (Accuracy)`,
+        sub: `Jumlah barang dikirim, harga daftar resmi, dan perhitungan faktur benar`,
+        control: `Didukung BOL & CO (C2); harga diambil dari file daftar harga disetujui (C7); total batch (C6); laporan bulanan (C9).`,
+        toc: `Periksa akurasi & otorisasi file daftar harga; periksa bukti rekonsiliasi total batch harian.`,
+        stot: `Hitung ulang harga & perkalian faktur; three-way match detail faktur ke Bill of Lading, SO, dan CO.`,
+        direction: `Dua Arah (Dokumen ↔ Faktur)`
+      },
+      {
+        category: `accuracy`,
+        objective: `4. Posting & Pengikhtisaran`,
+        sub: `Transaksi penjualan diposting benar ke Database Piutang & diikhtisarkan ke GL`,
+        control: `Posting otomatis komputer ke AR Database & GL (C10); rekonsiliasi bulanan AR Database dengan GL (C11); laporan bulanan (C9).`,
+        toc: `Periksa bukti pelaksanaan rekonsiliasi bulanan antara Database Piutang dan Buku Besar.`,
+        stot: `Gunakan software audit untuk footing & cross-footing Jurnal Penjualan lalu telusuri ke Buku Besar dan Database AR.`,
+        direction: `Jurnal ↔ Subledger ↔ Buku Besar`
+      },
+      {
+        category: `accuracy`,
+        objective: `5. Klasifikasi (Classification)`,
+        sub: `Penjualan dicatat pada akun Buku Besar yang tepat`,
+        control: `Verifikasi internal atas klasifikasi akun pada dokumen penjualan (C8).`,
+        toc: `Periksa bukti adanya verifikasi internal klasifikasi akun pada dokumen transaksi.`,
+        stot: `Periksa salinan faktur penjualan untuk memastikan kode akun pendapatan (tunai/kredit/segmen) tepat.`,
+        direction: `Faktur ↔ Bagan Akun`
+      },
+      {
+        category: `accuracy`,
+        objective: `6. Ketepatan Waktu (Timing)`,
+        sub: `Penjualan dicatat pada tanggal/periode akuntansi yang benar`,
+        control: `Dokumen pengiriman bernomor urut diperiksa mingguan oleh akuntan (C5); Defisiensi: kurang kontrol uji ketepatan waktu (D2).`,
+        toc: `Pertanggungjawabkan urutan nomor dokumen pengiriman dan waktu penerusannya ke bagian penagihan.`,
+        stot: `Bandingkan tanggal pencatatan penjualan di Jurnal Penjualan dengan tanggal pada Faktur dan Bill of Lading (uji cutoff).`,
+        direction: `BOL ↔ Jurnal (Tanggal)`
+      },
+      {
+        category: `accuracy`,
+        objective: `7. Penyajian (Presentation)`,
+        sub: `Agregasi tepat dan pengungkapan catatan kaki relevan serta mudah dipahami`,
+        control: `Bendahara meninjau aktivitas penjualan untuk agregasi yang tepat dan pengungkapan wajib (C12).`,
+        toc: `Periksa dokumentasi tinjauan dan persetujuan bendahara atas pengungkapan laporan keuangan.`,
+        stot: `Bandingkan saldo penjualan GL ke laporan keuangan; baca catatan kaki terkait kebijakan pendapatan & piutang.`,
+        direction: `Buku Besar → Laporan Keuangan`
+      }
+    ];
+
+    const DRILL_QUESTIONS = [
+      {
+        id: `q1`,
+        prompt: `Klien dicurigai mencatat penjualan fiktif menjelang akhir tahun untuk menggelembungkan pendapatan (risiko overstatement). Dari mana auditor harus memulai sampel dan ke mana arah pengujiannya?`,
+        options: [
+          { key: `a`, label: `Mulai dari Bill of Lading → Telusuri maju ke Jurnal Penjualan (Tracing)`, correct: false },
+          { key: `b`, label: `Mulai dari Jurnal Penjualan → Verifikasi mundur ke Faktur & Bill of Lading (Vouching)`, correct: true },
+          { key: `c`, label: `Mulai dari Pesanan Pelanggan → Telusuri ke Daftar Harga (Akurasi)`, correct: false }
+        ],
+        explanation: `Vouching mundur (Jurnal Penjualan → Faktur → Bill of Lading → Pesanan Pelanggan) menguji asersi Keterjadian (Occurrence). Memulai dari dokumen pengiriman saat menguji penjualan fiktif merupakan kesalahan arah pengujian yang serius (Arens hlm. 504).`
+      },
+      {
+        id: `q2`,
+        prompt: `Dalam kasus Hillsburg Hardware, gudang mengirim barang pada 31 Agustus (BOL #2169), tetapi staf penagihan lupa menerbitkan faktur (unbilled shipment). Prosedur mana yang paling efektif mendeteksi masalah ini?`,
+        options: [
+          { key: `a`, label: `Tracing maju dari dokumen pengiriman bernomor urut (BOL) ke Faktur & Jurnal Penjualan`, correct: true },
+          { key: `b`, label: `Vouching mundur dari Jurnal Penjualan ke Pesanan Pelanggan`, correct: false },
+          { key: `c`, label: `Melakukan footing Jurnal Penjualan dan mencocokkan ke Buku Besar`, correct: false }
+        ],
+        explanation: `Pengiriman yang tidak tertagih adalah pelanggaran asersi Kelengkapan (Completeness). Tracing maju dari populasi dokumen pengiriman (Bill of Lading) ke Jurnal Penjualan dirancang khusus untuk menemukan transaksi yang terlewat dicatat.`
+      },
+      {
+        id: `q3`,
+        prompt: `Seorang petugas membuka surat pembayaran cek pelanggan, lalu menunda penyetoran dan menutupi kekurangan kas dengan pembayaran pelanggan berikutnya (lapping). Pengujian substantif utama di F5 Penerimaan Kas adalah:`,
+        options: [
+          { key: `a`, label: `Membandingkan daftar harga resmi dengan faktur penjualan`, correct: false },
+          { key: `b`, label: `Menghitung ulang cadangan kerugian piutang akhir tahun`, correct: false },
+          { key: `c`, label: `Tracing dari Prelisting Penerimaan Kas ke Jurnal & Rekening Koran serta Proof of Cash Receipts`, correct: true }
+        ],
+        explanation: `Pada penerimaan kas, risiko utama adalah pencurian kas sebelum dicatat dan skema lapping. Menguji Kelengkapan dari prelisting awal ke jurnal kas serta menyusun Proof of Cash Receipts dengan rekening koran bank mengungkap selisih waktu dan setoran.`
+      }
+    ];
+
+    let appState = {
+      activeMode: `all`,
+      selectedNodeId: `N3`,
+      activeScenario: `normal`,
+      simSpeed: 1400,
+      isPlaying: true,
+      currentStepIndex: 0,
+      objectiveFilter: `all`,
+      quizAnswers: {}
+    };
+
+    let simTimer = null;
+    let animFrameId = null;
+    let activeWireAnim = null;
+
+    function saveState() {
+      if (window.notebookAppApi) {
+        window.notebookAppApi.setAppState(appState);
+      }
+    }
+
+    function setDiagramMode(mode) {
+      appState.activeMode = mode;
+      const modeBtns = document.querySelectorAll(`.btn-mode[data-mode]`);
+      modeBtns.forEach((btn) => {
+        btn.setAttribute(`aria-pressed`, btn.dataset.mode === mode ? `true` : `false`);
+      });
+
+      const banner = document.getElementById(`mode-banner`);
+      if (banner) {
+        banner.setAttribute(`data-mode`, mode);
+        banner.textContent = MODE_DESCRIPTIONS[mode] || MODE_DESCRIPTIONS.all;
+      }
+
+      const wires = document.querySelectorAll(`.arch-wire`);
+      wires.forEach((w) => {
+        const flow = w.dataset.flow;
+        w.classList.remove(`is-dimmed`, `is-highlighted`);
+        if (mode === `all`) return;
+        if (mode === `forward` && flow === `forward`) {
+          w.classList.add(`is-highlighted`);
+        } else if (mode === `tracing` && flow === `tracing`) {
+          w.classList.add(`is-highlighted`);
+        } else if (mode === `vouching` && flow === `vouching`) {
+          w.classList.add(`is-highlighted`);
+        } else if (mode === `settlement` && flow === `control`) {
+          w.classList.add(`is-highlighted`);
+        } else {
+          w.classList.add(`is-dimmed`);
+        }
+      });
+
+      const wireLabels = document.querySelectorAll(`.wire-label-group`);
+      wireLabels.forEach((lbl) => {
+        const flow = lbl.dataset.flow;
+        lbl.classList.remove(`is-dimmed`);
+        if (mode === `all`) return;
+        const match =
+          (mode === `forward` && flow === `forward`) ||
+          (mode === `tracing` && flow === `tracing`) ||
+          (mode === `vouching` && flow === `vouching`) ||
+          (mode === `settlement` && flow === `control`);
+        if (!match) lbl.classList.add(`is-dimmed`);
+      });
+
+      const activeNodesByMode = {
+        all: NODE_ORDER,
+        forward: [`N1`, `N2`, `N3`, `N4`, `N5`, `N6`, `N7`],
+        tracing: [`N3`, `N4`, `N5`, `N6`],
+        vouching: [`N1`, `N2`, `N3`, `N4`, `N5`],
+        settlement: [`N5`, `N6`, `N7`, `N8`, `N9`]
+      };
+      const allowed = activeNodesByMode[mode] || NODE_ORDER;
+      NODE_ORDER.forEach((nid) => {
+        const el = document.getElementById(`node-${nid}`);
+        if (!el) return;
+        el.classList.toggle(`is-dimmed`, !allowed.includes(nid));
+      });
+
+      saveState();
+    }
+
+    function selectNode(nodeId) {
+      if (!NODES_DATA[nodeId]) return;
+      appState.selectedNodeId = nodeId;
+      NODE_ORDER.forEach((nid) => {
+        const el = document.getElementById(`node-${nid}`);
+        if (el) el.classList.toggle(`is-selected`, nid === nodeId);
+      });
+
+      const indicator = document.getElementById(`active-node-indicator`);
+      const node = NODES_DATA[nodeId];
+      if (indicator) {
+        indicator.textContent = `Simpul Terpilih: ${node.code} · ${node.title}`;
+      }
+      renderInspector(node);
+      saveState();
+    }
+
+    function handleNodeKey(evt, nodeId) {
+      if (evt.key === `Enter` || evt.key === ` `) {
+        evt.preventDefault();
+        selectNode(nodeId);
+      }
+    }
+
+    function navigateNode(delta) {
+      const idx = NODE_ORDER.indexOf(appState.selectedNodeId);
+      const nextIdx = (idx + delta + NODE_ORDER.length) % NODE_ORDER.length;
+      selectNode(NODE_ORDER[nextIdx]);
+    }
+
+    function renderInspector(node) {
+      const body = document.getElementById(`inspector-body`);
+      if (!body || !node) return;
+
+      const docsHtml = node.docs.map((d) => `<span class="doc-pill">${d}</span>`).join(``);
+      const controlsHtml = node.controls.map((c) => `<li>${c}</li>`).join(``);
+      const tocHtml = node.toc.map((t) => `<li>${t}</li>`).join(``);
+      const stotHtml = node.stot.map((s) => `<li>${s}</li>`).join(``);
+
+      body.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap: var(--space-md);">
+          <div>
+            <span class="inspector-badge ${node.badgeClass}">${node.code}</span>
+            <h3 style="margin-top: var(--space-xs); font-size: var(--subhead-size);">${node.title}</h3>
+            <p style="margin: var(--space-xs) 0 0; color: var(--on-surface-variant); font-size: 0.875rem;">
+              <strong>Kelas Transaksi:</strong> ${node.txClass}<br>
+              <strong>Akun Terkait:</strong> ${node.accounts}
+            </p>
+          </div>
+
+          <div class="inspector-block">
+            <span class="data-label">Fungsi Bisnis (Arens Bab 14)</span>
+            <p style="margin:0; font-size: 0.9rem;">${node.summary}</p>
+          </div>
+
+          <div class="inspector-block">
+            <span class="data-label">Dokumen Sumber &amp; Catatan Akuntansi</span>
+            <div class="doc-pills">${docsHtml}</div>
+          </div>
+
+          <div class="inspector-block">
+            <span class="data-label">Pengendalian Kunci &amp; Catatan Hillsburg Hardware</span>
+            <ul class="inspector-list">${controlsHtml}</ul>
+          </div>
+
+          <div class="inspector-block">
+            <span class="data-label">Test of Controls (TOC)</span>
+            <ul class="inspector-list">${tocHtml}</ul>
+          </div>
+
+          <div class="inspector-block">
+            <span class="data-label">Substantive Tests of Transactions (STOT)</span>
+            <ul class="inspector-list">${stotHtml}</ul>
+          </div>
+
+          <div class="direction-grid">
+            <div class="dir-card dir-card-tracing">
+              <span class="data-label" style="color: var(--data-2);">Tracing (Kelengkapan)</span>
+              <span style="font-size: 0.85rem;">${node.tracingRole}</span>
+            </div>
+            <div class="dir-card dir-card-vouching">
+              <span class="data-label" style="color: var(--data-3);">Vouching (Keterjadian)</span>
+              <span style="font-size: 0.85rem;">${node.vouchingRole}</span>
+            </div>
+          </div>
+
+          <div class="inspector-block">
+            <span class="data-label">Dampak ke Saldo Akhir (Fase III / TDB)</span>
+            <p style="margin:0; font-size: 0.875rem; color: var(--on-surface-variant);">${node.tdbImpact}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function getFlowLabel(flow) {
+      if (flow === `forward`) return `MAJU`;
+      if (flow === `tracing`) return `TRACING`;
+      if (flow === `vouching`) return `VOUCHING`;
+      return `KONTROL`;
+    }
+
+    function getFlowChipClass(flow) {
+      if (flow === `forward`) return `chip-forward`;
+      if (flow === `tracing`) return `chip-tracing`;
+      if (flow === `vouching`) return `chip-vouching`;
+      return `chip-control`;
+    }
+
+    function renderTraceLog() {
+      const container = document.getElementById(`trace-log-container`);
+      const progress = document.getElementById(`trace-progress-label`);
+      const events = SCENARIOS[appState.activeScenario] || SCENARIOS.normal;
+      if (!container) return;
+
+      if (progress) {
+        progress.textContent = `Langkah ${appState.currentStepIndex} / ${events.length}`;
+      }
+
+      if (appState.currentStepIndex === 0) {
+        container.innerHTML = `<div style="padding: var(--space-md); color: var(--on-surface-variant); font-size: 0.9rem;">Simulasi siap dijalankan. Klik <strong>Putar</strong> atau <strong>Langkah +1</strong> untuk mengamati paket bukti audit bergerak melalui jalur diagram.</div>`;
+        return;
+      }
+
+      const visibleEvents = events.slice(0, appState.currentStepIndex);
+      container.innerHTML = visibleEvents.map((ev, idx) => {
+        const isCurrent = idx === visibleEvents.length - 1;
+        const statusClass = ev.status === `TEMUAN` ? `status-flag` : `status-ok`;
+        return `
+          <button type="button" class="trace-row ${isCurrent ? `is-active-step` : ``}" onclick="focusTraceStep(${idx})">
+            <span class="trace-step">${ev.step}</span>
+            <span class="flow-chip ${getFlowChipClass(ev.flow)}">${getFlowLabel(ev.flow)}</span>
+            <div class="trace-detail">
+              <span class="trace-route">${ev.from} → ${ev.to} · <span style="font-weight:400; color:var(--on-surface-variant);">${ev.msg}</span></span>
+              <span class="trace-artifact">${ev.doc}</span>
+            </div>
+            <span class="status-chip ${statusClass}">${ev.status}</span>
+          </button>
+        `;
+      }).join(``);
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function getFallbackPointOnPath(dAttr, t) {
+      const nums = (dAttr || ``).match(/-?\d+(\.\d+)?/g);
+      if (!nums || nums.length < 4) return { x: 0, y: 0 };
+      const pts = [];
+      for (let i = 0; i + 1 < nums.length; i += 2) {
+        pts.push({ x: Number(nums[i]), y: Number(nums[i + 1]) });
+      }
+      const segs = [];
+      let total = 0;
+      for (let i = 0; i < pts.length - 1; i += 1) {
+        const dx = pts[i + 1].x - pts[i].x;
+        const dy = pts[i + 1].y - pts[i].y;
+        const len = Math.hypot(dx, dy);
+        segs.push({ a: pts[i], b: pts[i + 1], len: len });
+        total += len;
+      }
+      if (total === 0) return pts[0];
+      let target = Math.max(0, Math.min(1, t)) * total;
+      for (let i = 0; i < segs.length; i += 1) {
+        if (target <= segs[i].len || i === segs.length - 1) {
+          const ratio = segs[i].len === 0 ? 0 : target / segs[i].len;
+          return {
+            x: segs[i].a.x + (segs[i].b.x - segs[i].a.x) * ratio,
+            y: segs[i].a.y + (segs[i].b.y - segs[i].a.y) * ratio
+          };
+        }
+        target -= segs[i].len;
+      }
+      return pts[pts.length - 1];
+    }
+
+    function animatePacketAlongWire(wireId, flowType) {
+      const pathEl = document.getElementById(wireId);
+      const dot = document.getElementById(`packet-active`);
+      if (!pathEl || !dot) return;
+
+      cancelAnimationFrame(animFrameId);
+
+      const prefersReduced = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+      const hasNativeSvgPath = typeof pathEl.getTotalLength === `function` && typeof pathEl.getPointAtLength === `function`;
+      const totalLen = hasNativeSvgPath ? pathEl.getTotalLength() : 1;
+      const dAttr = pathEl.getAttribute(`d`);
+
+      function pointAt(t) {
+        if (hasNativeSvgPath) {
+          return pathEl.getPointAtLength(totalLen * t);
+        }
+        return getFallbackPointOnPath(dAttr, t);
+      }
+
+      dot.setAttribute(`class`, `packet-dot packet-${flowType}`);
+      dot.setAttribute(`opacity`, `1`);
+
+      if (prefersReduced) {
+        const midPt = pointAt(0.5);
+        dot.setAttribute(`cx`, midPt.x);
+        dot.setAttribute(`cy`, midPt.y);
+        return;
+      }
+
+      const startTime = performance.now();
+      const duration = Math.min(appState.simSpeed * 0.78, 950);
+
+      function tick(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const pt = pointAt(eased);
+        dot.setAttribute(`cx`, pt.x);
+        dot.setAttribute(`cy`, pt.y);
+        if (t < 1) {
+          animFrameId = requestAnimationFrame(tick);
+        } else {
+          dot.setAttribute(`opacity`, `0`);
+        }
+      }
+      animFrameId = requestAnimationFrame(tick);
+    }
+
+    function focusTraceStep(stepIdx) {
+      const events = SCENARIOS[appState.activeScenario] || SCENARIOS.normal;
+      const ev = events[stepIdx];
+      if (!ev) return;
+      selectNode(ev.targetNode);
+      animatePacketAlongWire(ev.wire, ev.flow);
+    }
+
+    function stepTrace() {
+      const events = SCENARIOS[appState.activeScenario] || SCENARIOS.normal;
+      if (appState.currentStepIndex >= events.length) {
+        appState.currentStepIndex = 1;
+      } else {
+        appState.currentStepIndex += 1;
+      }
+      const ev = events[appState.currentStepIndex - 1];
+      renderTraceLog();
+      if (ev) {
+        selectNode(ev.targetNode);
+        animatePacketAlongWire(ev.wire, ev.flow);
+      }
+      saveState();
+    }
+
+    function startSimulationLoop() {
+      clearInterval(simTimer);
+      if (!appState.isPlaying) return;
+      simTimer = setInterval(() => {
+        stepTrace();
+      }, appState.simSpeed);
+    }
+
+    function updatePlayButton() {
+      const btn = document.getElementById(`btn-play-pause`);
+      if (!btn) return;
+      btn.textContent = appState.isPlaying ? `Jeda Stream` : `Putar Stream`;
+    }
+
+    function togglePlay() {
+      appState.isPlaying = !appState.isPlaying;
+      updatePlayButton();
+      if (appState.isPlaying) {
+        stepTrace();
+        startSimulationLoop();
+      } else {
+        clearInterval(simTimer);
+      }
+      saveState();
+    }
+
+    function resetTrace() {
+      appState.currentStepIndex = 0;
+      const dot = document.getElementById(`packet-active`);
+      if (dot) dot.setAttribute(`opacity`, `0`);
+      renderTraceLog();
+      saveState();
+    }
+
+    function changeScenario(val) {
+      appState.activeScenario = val;
+      appState.currentStepIndex = 1;
+      if (val === `tracing`) setDiagramMode(`tracing`);
+      else if (val === `vouching`) setDiagramMode(`vouching`);
+      else if (val === `settlement`) setDiagramMode(`settlement`);
+      else setDiagramMode(`all`);
+
+      renderTraceLog();
+      const events = SCENARIOS[val] || SCENARIOS.normal;
+      if (events[0]) {
+        selectNode(events[0].targetNode);
+        animatePacketAlongWire(events[0].wire, events[0].flow);
+      }
+      startSimulationLoop();
+      saveState();
+    }
+
+    function changeSpeed(val) {
+      appState.simSpeed = Number(val) || 1400;
+      if (appState.isPlaying) startSimulationLoop();
+      saveState();
+    }
+
+    function filterObjectives(cat) {
+      appState.objectiveFilter = cat;
+      const btns = document.querySelectorAll(`.btn-mode[data-obj-filter]`);
+      btns.forEach((b) => {
+        b.setAttribute(`aria-pressed`, b.dataset.objFilter === cat ? `true` : `false`);
+      });
+      renderObjectivesTable();
+      saveState();
+    }
+
+    function renderObjectivesTable() {
+      const tbody = document.getElementById(`objectives-table-body`);
+      if (!tbody) return;
+      const rows = OBJECTIVES_MATRIX.filter((r) => {
+        return appState.objectiveFilter === `all` || r.category === appState.objectiveFilter;
+      });
+      tbody.innerHTML = rows.map((r) => `
+        <tr>
+          <td>
+            <div class="obj-name">${r.objective}</div>
+            <div class="obj-sub">${r.sub}</div>
+          </td>
+          <td>${r.control}</td>
+          <td>${r.toc}</td>
+          <td>${r.stot}</td>
+          <td><span class="doc-pill">${r.direction}</span></td>
+        </tr>
+      `).join(``);
+    }
+
+    function answerDrill(qId, optKey) {
+      appState.quizAnswers[qId] = optKey;
+      renderDrill();
+      saveState();
+    }
+
+    function resetDrill(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Klik lagi untuk konfirmasi reset`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Reset Latihan`;
+      }
+      appState.quizAnswers = {};
+      renderDrill();
+      saveState();
+    }
+
+    function renderDrill() {
+      const container = document.getElementById(`drill-container`);
+      const scoreEl = document.getElementById(`drill-score-label`);
+      if (!container) return;
+
+      let correctCount = 0;
+      let answeredCount = 0;
+
+      container.innerHTML = DRILL_QUESTIONS.map((q, idx) => {
+        const chosenKey = appState.quizAnswers[q.id];
+        const chosenOpt = q.options.find((o) => o.key === chosenKey);
+        if (chosenOpt) {
+          answeredCount += 1;
+          if (chosenOpt.correct) correctCount += 1;
+        }
+
+        const optionsHtml = q.options.map((opt) => {
+          let cls = `btn drill-opt`;
+          if (chosenKey === opt.key) {
+            cls += opt.correct ? ` is-correct` : ` is-wrong`;
+          } else if (chosenKey && opt.correct) {
+            cls += ` is-correct`;
+          }
+          return `
+            <button type="button" class="${cls}" onclick="answerDrill('${q.id}', '${opt.key}')">
+              ${opt.label}
+            </button>
+          `;
+        }).join(``);
+
+        let feedbackHtml = ``;
+        if (chosenOpt) {
+          const fbClass = chosenOpt.correct ? `drill-feedback is-correct` : `drill-feedback is-wrong`;
+          const prefix = chosenOpt.correct ? `Tepat.` : `Kurang tepat.`;
+          feedbackHtml = `<div class="${fbClass}"><strong>${prefix}</strong> ${q.explanation}</div>`;
+        }
+
+        return `
+          <article class="drill-card">
+            <div style="display:flex; flex-direction:column; gap: var(--space-xs);">
+              <span class="data-label">Kasus ${idx + 1}</span>
+              <p style="margin:0; font-size:0.95rem; font-weight:500;">${q.prompt}</p>
+            </div>
+            <div class="drill-options">${optionsHtml}</div>
+            ${feedbackHtml}
+          </article>
+        `;
+      }).join(``);
+
+      if (scoreEl) {
+        scoreEl.textContent = `Skor: ${correctCount} / ${DRILL_QUESTIONS.length} Benar (${answeredCount} Terjawab)`;
+      }
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign(appState, saved);
+          }
+        }
+      } catch (e) {
+        // Fallback ke state awal jika tidak ada state tersimpan
+      }
+
+      const scenarioSel = document.getElementById(`scenario-select`);
+      if (scenarioSel) scenarioSel.value = appState.activeScenario;
+
+      const speedSel = document.getElementById(`speed-select`);
+      if (speedSel) speedSel.value = String(appState.simSpeed);
+
+      if (appState.currentStepIndex === 0) {
+        appState.currentStepIndex = 1;
+      }
+
+      setDiagramMode(appState.activeMode);
+      selectNode(appState.selectedNodeId);
+      filterObjectives(appState.objectiveFilter);
+      renderTraceLog();
+      renderDrill();
+      updatePlayButton();
+
+      const events = SCENARIOS[appState.activeScenario] || SCENARIOS.normal;
+      const activeEv = events[appState.currentStepIndex - 1];
+      if (activeEv) {
+        animatePacketAlongWire(activeEv.wire, activeEv.flow);
+      }
+      if (appState.isPlaying) {
+        startSimulationLoop();
+      }
+
+      if (window.notebookAppApi) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
